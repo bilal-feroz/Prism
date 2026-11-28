@@ -1,3 +1,8 @@
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import './style.css';
 import * as db from './db.js';
 import { PrismScene } from './scene.js';
 
@@ -20,6 +25,7 @@ const state = {
 };
 
 const scene = new PrismScene($('#stage'), { onPick });
+if (import.meta.env.DEV) window.__prism = { scene, state, db };
 
 // -- boot --------------------------------------------------------------------
 async function boot() {
@@ -113,7 +119,7 @@ async function refresh({ animate = true, fadeIn = new Set(), rebuild = true } = 
 function updateCounter(n, animate) {
   const el = $('#count');
   $('.count').classList.toggle('safe', n === 0);
-  $('#count-label').textContent = n === 1 ? 'leak path' : 'leak paths';
+  $('#count-label').textContent = n === 1 ? 'Leak Path' : 'Leak Paths';
   const from = state.shown;
   state.shown = n;
   if (!animate || from === n) {
@@ -142,6 +148,8 @@ function routeHtml(p) {
     .join('<span class="sep">→</span>');
 }
 
+const HOPS = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h9.6"/></svg>';
+
 function renderPaths() {
   const el = $('#tab-paths');
   if (!state.paths.length) {
@@ -153,7 +161,7 @@ function renderPaths() {
     `<p class="hint">Each path runs from untrusted input (red) through an agent holding private data (blue) to an outside channel. Click one to trace it.</p>` +
     state.paths
       .map((p, i) => `<div class="path ${state.selected === i ? 'on' : ''}" data-i="${i}">
-        <div class="head">#${i}<span class="tag ${p.trifecta_agents.length ? 'single' : ''}">${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}</span>${p.hops} hops</div>
+        <div class="head"><span class="num">#${i + 1}</span><span>${HOPS}${p.hops} hops · ${p.agents.length} agent${p.agents.length === 1 ? '' : 's'}</span><span class="tag ${p.trifecta_agents.length ? 'single' : ''}">${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}</span></div>
         <div class="route">${routeHtml(p)}</div>
         ${state.selected === i ? '<div class="explain" id="explain">Asking Relate…</div>' : ''}
       </div>`)
@@ -405,9 +413,10 @@ function toast(text) {
   const el = $('#toast');
   clearTimeout(toastTimer);
   if (!text) { el.hidden = true; return; }
-  el.textContent = text;
+  // Numbers and arrows stand out; everything else stays plain text.
+  $('#toast-text').innerHTML = esc(text).replace(/(\d+ → \d+|\d+ new leak path\(s\)|Relate)/g, '<b>$1</b>');
   el.hidden = false;
-  toastTimer = setTimeout(() => (el.hidden = true), 9000);
+  toastTimer = setTimeout(() => (el.hidden = true), 10000);
 }
 
 boot();
