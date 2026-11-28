@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prism · leak paths across agents, as light</title>
+    <meta name="description" content="Prism finds data-leak paths that run across AI agents before you deploy, and shows each one as light turning white. Relate runs in this tab." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3z' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="stage"></div>
+
+    <header class="top">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3z" /></svg>
+        <div>
+          <h1>Prism</h1>
+          <p class="tagline">No single agent has all three. The chain does.</p>
+        </div>
+      </div>
+      <label class="scenario">
+        <span>System</span>
+        <select id="scenario"></select>
+      </label>
+    </header>
+
+    <section class="hud" aria-live="polite">
+      <div class="count"><span id="count">–</span><small id="count-label">leak paths</small></div>
+      <p id="count-sub" class="sub">Loading Relate…</p>
+      <p id="scenario-desc" class="desc"></p>
+      <div class="actions">
+        <button id="btn-inject" title="Send a prompt injection down every leak path">Inject</button>
+        <button id="btn-fix" class="primary" title="Apply the minimum cut in this tab">Apply fix</button>
+        <button id="btn-add" title="Give an agent another MCP server">Add server</button>
+        <button id="btn-reset" class="ghost" title="Undo every change made in this tab">Reset</button>
+      </div>
+    </section>
+    <div id="toast" class="toast" hidden></div>
+
+    <aside class="panel">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="paths" class="on">Paths</button>
+        <button role="tab" data-tab="fix">Fix</button>
+        <button role="tab" data-tab="agents">Agents</button>
+        <button role="tab" data-tab="cypher">Cypher</button>
+      </nav>
+      <div class="tab-body" id="tab-paths"></div>
+      <div class="tab-body" id="tab-fix" hidden></div>
+      <div class="tab-body" id="tab-agents" hidden></div>
+      <div class="tab-body" id="tab-cypher" hidden>
+        <p class="hint">Every query here runs on Relate in this tab (WebAssembly), on the graph the CLI built.</p>
+        <div class="chips" id="cypher-examples"></div>
+        <textarea id="cypher-input" spellcheck="false"></textarea>
+        <div class="row"><button id="cypher-run">Run</button><span id="cypher-meta" class="meta"></span></div>
+        <div id="cypher-out" class="out"></div>
+      </div>
+    </aside>
+
+    <footer class="status">
+      <div class="legend">
+        <span><i class="dot r"></i>untrusted input</span>
+        <span><i class="dot b"></i>private data</span>
+        <span><i class="dot g"></i>sends out</span>
+        <span><i class="dot w"></i>all three: a leak</span>
+        <span><i class="ring"></i>human gate</span>
+      </div>
+      <div id="engine" class="engine">Relate (WASM) starting…</div>
+    </footer>
+
+    <dialog id="add-dialog">
+      <form method="dialog">
+        <h2>Add an MCP server</h2>
+        <p class="hint">The tools and their labels come from Prism's classifier. Relate derives the flows again in this tab and recounts.</p>
+        <label>Server <select id="add-server"></select></label>
+        <label>Give it to <select id="add-agent"></select></label>
+        <ul id="add-tools" class="tools"></ul>
+        <div class="row end">
+          <button value="cancel" class="ghost">Cancel</button>
+          <button id="add-confirm" value="ok" class="primary">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
