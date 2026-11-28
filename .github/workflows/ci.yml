@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  RELATE_VERSION: 1.4.0
+  RELATE_ASSET: relate-linux-amd64
+  RELATE_SIGNER: relate-release
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Prism
+        run: pip install -e '.[dev]'
+      - name: Tests (every test builds and queries a real Relate store)
+        run: pytest -q
+      - name: Benchmark headline numbers match the committed results
+        run: |
+          table() { sed -n '/^## Summary/,/^- Median/p' "$1" | grep -v '^- Median'; }
+          table bench/RESULTS.md > committed.txt
+          prism bench > /dev/null
+          table bench/RESULTS.md > fresh.txt
+          diff committed.txt fresh.txt || (echo "bench/RESULTS.md is stale: run prism bench" && exit 1)
+
+  relate-cli-gate:
+    # The same .rl stores, read by the relate CLI itself: no Python involved.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download relate and check its signature
+        run: |
+          mkdir -p dl && cd dl
+          BASE="https://github.com/relatedb/relate/releases/download/v$RELATE_VERSION"
+          curl -sSfLO "$BASE/$RELATE_ASSET"
+          curl -sSfLO "$BASE/SHA256SUMS"
+          curl -sSfLO "$BASE/SHA256SUMS.sig"
+          echo "$RELATE_SIGNER ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHgv/GHY5mtv/HopH/J/T7KrTT7eOVFEG2ueT4iRKwbK $RELATE_SIGNER" > allowed_signers
+          ssh-keygen -Y verify -f allowed_signers -I "$RELATE_SIGNER" -n "$RELATE_SIGNER" -s SHA256SUMS.sig < SHA256SUMS
+          test "$(head -n 1 SHA256SUMS)" = "# $RELATE_SIGNER-version: v$RELATE_VERSION"
+          grep "  $RELATE_ASSET\$" SHA256SUMS | sha256sum -c -
+          install -m 0755 "$RELATE_ASSET" /usr/local/bin/relate
+          relate --version
+      - name: The fixed support desk has zero leak paths
+        run: |
+          relate query --database stores/support-desk-fixed.rl --read-only --mode json --timeout 30s \
+            < prism/cypher/leak_paths.cypher > leaks.json
+          jq -e '.data | length == 0' leaks.json
+      - name: The unfixed support desk still shows its 24 cross-agent paths
+        run: |
+          relate query --database stores/support-desk.rl --read-only --mode json --timeout 30s \
+            < prism/cypher/leak_paths.cypher > leaks.json
+          jq '.data | length' leaks.json
+          jq -e '[.data[] | select(.trifecta_agents | length == 0)] | length == 24' leaks.json
+      - name: The relate MCP server lists its read-only tools on a Prism store
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | relate serve --mcp stdio --database stores/support-desk.rl --read-only | tail -n 1 | jq -e '.result.tools | map(.name) | index("read_cypher") != null'
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
