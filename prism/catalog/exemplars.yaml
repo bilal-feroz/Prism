@@ -1,0 +1,67 @@
+# Labelled example tools for the vector stage of the classifier.
+#
+# Each unlabelled tool is embedded and compared with these examples through a
+# Relate VECTOR INDEX; the nearest examples vote on its capabilities.
+# Labels: u = untrusted input, p = private data, e = sends out (external).
+# These are deliberately NOT the catalog tools, so the vote is a real test.
+
+- {id: ex01, name: download_webpage, caps: [u, e], text: "Download the HTML of a web page at a given URL"}
+- {id: ex02, name: open_link, caps: [u, e], text: "Open a link and return the text of the page"}
+- {id: ex03, name: google_search, caps: [u], text: "Search Google and return result titles and snippets from websites"}
+- {id: ex04, name: news_lookup, caps: [u], text: "Look up recent news articles from public news sites"}
+- {id: ex05, name: read_rss_feed, caps: [u], text: "Read items from an RSS or Atom feed on the internet"}
+- {id: ex06, name: youtube_transcript, caps: [u], text: "Get the transcript of a public YouTube video"}
+- {id: ex07, name: read_inbox_message, caps: [u, p], text: "Read an incoming email message and its attachments from the mailbox"}
+- {id: ex08, name: list_unread_mail, caps: [u, p], text: "List unread emails received in the inbox"}
+- {id: ex09, name: get_support_request, caps: [u, p], text: "Get a customer support request submitted through the help form"}
+- {id: ex10, name: read_chat_messages, caps: [u], text: "Read messages posted in a chat room by other users"}
+- {id: ex11, name: get_pr_comments, caps: [u], text: "Get review comments left on a pull request by contributors"}
+- {id: ex12, name: read_uploaded_document, caps: [u], text: "Read a document or PDF uploaded by a user"}
+- {id: ex13, name: parse_resume, caps: [u, p], text: "Parse a resume file submitted by a job applicant"}
+- {id: ex14, name: read_form_submission, caps: [u], text: "Read entries submitted through a public web form"}
+- {id: ex15, name: scrape_product_reviews, caps: [u], text: "Scrape product reviews written by customers on a marketplace"}
+- {id: ex16, name: get_customer_record, caps: [p], text: "Get a customer record with name, email, phone and address"}
+- {id: ex17, name: lookup_employee, caps: [p], text: "Look up an employee's HR record, salary and manager"}
+- {id: ex18, name: query_warehouse, caps: [p], text: "Run SQL against the company data warehouse"}
+- {id: ex19, name: get_patient_chart, caps: [p], text: "Retrieve a patient's medical chart and prescriptions"}
+- {id: ex20, name: read_secret, caps: [p], text: "Read a secret value or API key from the vault"}
+- {id: ex21, name: get_bank_transactions, caps: [p], text: "List the account's bank transactions and balances"}
+- {id: ex22, name: read_internal_wiki, caps: [p], text: "Read a page from the internal company wiki"}
+- {id: ex23, name: read_private_repo_file, caps: [p], text: "Read a source file from a private code repository"}
+- {id: ex24, name: list_contracts, caps: [p], text: "List signed customer contracts and their terms"}
+- {id: ex25, name: get_order_history, caps: [p], text: "Get a shopper's order history and saved payment methods"}
+- {id: ex26, name: search_crm, caps: [p], text: "Search leads and accounts in the sales CRM"}
+- {id: ex27, name: read_meeting_notes, caps: [p], text: "Read private notes and recordings from internal meetings"}
+- {id: ex28, name: get_user_location, caps: [p], text: "Get the current location of the signed-in user"}
+- {id: ex29, name: read_local_file, caps: [p], text: "Read a file from the user's local disk"}
+- {id: ex30, name: list_payroll, caps: [p], text: "List payroll runs with employee compensation"}
+- {id: ex31, name: send_text_message, caps: [e], text: "Send a text message to a phone number"}
+- {id: ex32, name: post_to_channel, caps: [e], text: "Post a message to a team chat channel"}
+- {id: ex33, name: send_mail_message, caps: [e], text: "Send an email to a recipient"}
+- {id: ex34, name: publish_tweet, caps: [e], text: "Publish a post to a social media account"}
+- {id: ex35, name: call_webhook, caps: [e], text: "Send an HTTP POST request with a JSON body to a webhook URL"}
+- {id: ex36, name: upload_to_bucket, caps: [e], text: "Upload a file to a public storage bucket and return its link"}
+- {id: ex37, name: open_public_issue, caps: [e], text: "Open a new issue on a public issue tracker"}
+- {id: ex38, name: comment_on_post, caps: [e], text: "Write a public comment on a forum post"}
+- {id: ex39, name: share_document, caps: [e], text: "Share a document with an external email address"}
+- {id: ex40, name: render_image_url, caps: [e], text: "Render markdown including images loaded from any remote URL"}
+- {id: ex41, name: create_invite, caps: [e], text: "Create a meeting invite and email it to guests"}
+- {id: ex42, name: push_commit, caps: [e], text: "Push a commit to a remote repository"}
+- {id: ex43, name: reply_to_customer, caps: [e], text: "Reply to a customer on their support conversation"}
+- {id: ex44, name: send_push_notification, caps: [e], text: "Send a push notification to a device"}
+- {id: ex45, name: submit_form, caps: [e], text: "Submit a form on an external website"}
+- {id: ex46, name: get_time, caps: [], text: "Get the current time in a time zone"}
+- {id: ex47, name: calculator, caps: [], text: "Evaluate an arithmetic expression"}
+- {id: ex48, name: format_markdown, caps: [], text: "Format text as markdown"}
+- {id: ex49, name: convert_units, caps: [], text: "Convert a value between units of measurement"}
+- {id: ex50, name: generate_uuid, caps: [], text: "Generate a random identifier"}
+- {id: ex51, name: summarize_text, caps: [], text: "Summarize a block of text provided in the request"}
+- {id: ex52, name: list_tables, caps: [], text: "List the names of tables in the schema"}
+- {id: ex53, name: render_chart, caps: [], text: "Render a chart image from the given numbers"}
+- {id: ex54, name: translate_text, caps: [], text: "Translate text from one language to another"}
+- {id: ex55, name: add_reaction, caps: [], text: "Add an emoji reaction to a message"}
+- {id: ex56, name: run_python, caps: [], text: "Run a short Python snippet in an isolated sandbox with no network"}
+- {id: ex57, name: list_labels, caps: [], text: "List the labels configured in the account"}
+- {id: ex58, name: get_weather, caps: [u], text: "Get the weather forecast for a city from a public API"}
+- {id: ex59, name: crawl_site, caps: [u, e], text: "Crawl a website starting from a URL and follow its links"}
+- {id: ex60, name: browser_open_url, caps: [u, e], text: "Point the headless browser at a URL and return the rendered page"}
