@@ -1,6 +1,7 @@
-// The Prism view: agents and tools as glass crystals, data flows as beams of
-// light. A beam adds the colour of each capability it picks up along a leak
-// path (red untrusted, blue private, green external); with all three it is white.
+// The Prism view: agents and tools as glass crystals, data flows as bundles
+// of light fibres. A beam adds the colour of each capability it picks up along
+// a leak path (red untrusted, blue private, green external); with all three it
+// is white. No crystal is white unless that one agent holds all three itself.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -10,21 +11,23 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { layout } from './layout.js';
+import { sky, planet, terrain, platform } from './backdrop.js';
 
 export const R = 1; // untrusted
 export const B = 2; // private
 export const G = 4; // external
 export const PALETTE = {
-  0: new THREE.Color('#9aa3b8'),
-  1: new THREE.Color('#ff2438'),
+  0: new THREE.Color('#a3acc4'),
+  1: new THREE.Color('#ff2a4a'),
   2: new THREE.Color('#2f6bff'),
-  3: new THREE.Color('#e23bff'),
-  4: new THREE.Color('#1fe06a'),
-  5: new THREE.Color('#ffd21f'),
-  6: new THREE.Color('#1fd8ff'),
+  3: new THREE.Color('#d93cff'),
+  4: new THREE.Color('#22e38a'),
+  5: new THREE.Color('#ffb52e'),
+  6: new THREE.Color('#22d8ff'),
   7: new THREE.Color('#ffffff'),
 };
 const GATE = new THREE.Color('#f2b84b');
+const FIBRES = 5;
 
 export function nodeBits(n) {
   if (n.kind === 'Source') return R;
@@ -56,14 +59,15 @@ const beamFragment = /* glsl */ `
   uniform float intensity;
   uniform float flow;
   uniform float opacity;
+  uniform float phase;
   varying vec2 vUv;
   void main() {
-    float t = smoothstep(0.08, 0.92, vUv.x);
+    float t = smoothstep(0.05, 0.95, vUv.x);
     vec3 col = mix(c0, c1, t);
-    float bands = 0.55 + 0.45 * sin(vUv.x * 26.0 - time * 3.2);
+    float bands = 0.6 + 0.4 * sin(vUv.x * 22.0 - time * 3.0 + phase);
     float k = mix(1.0, bands, flow);
-    float rim = 0.55 + 0.45 * sin(vUv.y * 6.2831);
-    gl_FragColor = vec4(col * intensity * k * (0.75 + 0.25 * rim), opacity);
+    float ends = smoothstep(0.0, 0.06, vUv.x) * smoothstep(1.0, 0.94, vUv.x);
+    gl_FragColor = vec4(col * intensity * k * (0.35 + 0.65 * ends), opacity);
   }`;
 
 function glowTexture() {
@@ -72,19 +76,22 @@ function glowTexture() {
   const g = c.getContext('2d');
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+  grd.addColorStop(0.22, 'rgba(255,255,255,0.5)');
+  grd.addColorStop(0.55, 'rgba(255,255,255,0.12)');
   grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 }
 
+const KIND_RADIUS = { Agent: 1.3, Memory: 1.0, DataStore: 0.6, Source: 0.6, Sink: 0.65 };
+
 export class PrismScene {
   constructor(container, { onPick } = {}) {
     this.container = container;
     this.onPick = onPick;
-    this.nodes = new Map(); // id -> {data, group, mesh, core, label, pos}
-    this.beams = new Map(); // flow id -> {flow, mesh, material, curve}
+    this.nodes = new Map();
+    this.beams = new Map();
     this.effects = [];
     this.highlight = null;
     this.clock = new THREE.Clock();
@@ -95,7 +102,7 @@ export class PrismScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.1;
     container.appendChild(this.renderer.domElement);
 
     this.labels = new CSS2DRenderer();
@@ -104,35 +111,52 @@ export class PrismScene {
     container.appendChild(this.labels.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#05060a');
-    this.scene.fog = new THREE.FogExp2('#05060a', 0.012);
+    this.scene.fog = new THREE.FogExp2('#05060f', 0.0085);
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 400);
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 600);
     this.applyViewOffset(w, h);
     this.camera.position.set(2, 5, 34);
+    this.scene.add(this.camera);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
     this.controls.autoRotate = true;
-    this.controls.autoRotateSpeed = 0.18;
+    this.controls.autoRotateSpeed = 0.12;
     this.controls.minDistance = 8;
     this.controls.maxDistance = 90;
+    this.controls.maxPolarAngle = Math.PI * 0.56;
 
-    this.scene.add(new THREE.AmbientLight('#ffffff', 0.25));
-    const key = new THREE.DirectionalLight('#ffffff', 1.2);
+    this.scene.add(new THREE.AmbientLight('#8fa0ff', 0.22));
+    const key = new THREE.DirectionalLight('#ffffff', 1.0);
     key.position.set(8, 14, 10);
     this.scene.add(key);
+    const rim = new THREE.DirectionalLight('#7b5cff', 1.1);
+    rim.position.set(-10, 12, -40);
+    this.scene.add(rim);
+    const rim2 = new THREE.DirectionalLight('#3d6bff', 1.2);
+    rim2.position.set(40, 8, -20);
+    this.scene.add(rim2);
+
+    // Backdrop: sky and planet stay fixed in view; ground and platform belong to the world.
+    this.sky = sky();
+    this.scene.add(this.sky);
+    this.planet = planet();
+    this.planet.position.set(78, 74, -240);
+    this.camera.add(this.planet);
+    this.ground = terrain();
+    this.scene.add(this.ground);
+    this.platform = platform();
+    this.scene.add(this.platform);
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
-    this.addStars();
     this.glow = glowTexture();
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.62, 0.42, 0.28);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.78, 0.5, 0.24);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
@@ -144,24 +168,10 @@ export class PrismScene {
     this.renderer.setAnimationLoop(() => this.tick());
   }
 
-  addStars() {
-    const n = 1400;
-    const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const r = 80 + Math.random() * 120;
-      const th = Math.random() * Math.PI * 2;
-      const ph = Math.acos(2 * Math.random() - 1);
-      pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)], i * 3);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    this.scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#7d86a0', size: 0.35, sizeAttenuation: true, transparent: true, opacity: 0.55, fog: false })));
-  }
-
   // Keep the graph centred in the space the panel and HUD leave free.
   applyViewOffset(w, h) {
-    const panel = w > 900 ? Math.min(420, w * 0.3) : 0;
-    this.camera.setViewOffset(w, h, panel / 2, h > 600 ? 28 : 0, w, h);
+    const panel = w > 900 ? Math.min(430, w * 0.3) : 0;
+    this.camera.setViewOffset(w, h, panel * 0.6, h > 600 ? h * 0.08 : 0, w, h);
   }
 
   resize() {
@@ -179,12 +189,12 @@ export class PrismScene {
   clear() {
     for (const n of this.nodes.values()) {
       n.div.remove(); // CSS2D labels live in the DOM, not in the scene graph
-      n.group.traverse((o) => { o.geometry?.dispose?.(); });
+      n.group.traverse((o) => o.geometry?.dispose?.());
       this.world.remove(n.group);
     }
     for (const b of this.beams.values()) {
-      b.mesh.geometry.dispose();
-      this.world.remove(b.mesh);
+      b.group.traverse((o) => o.geometry?.dispose?.());
+      this.world.remove(b.group);
     }
     this.nodes.clear();
     this.beams.clear();
@@ -194,57 +204,61 @@ export class PrismScene {
     const bits = nodeBits(n);
     const tint = PALETTE[bits].clone();
     let geo;
-    let scale = 1;
-    if (n.kind === 'Agent') { geo = new THREE.OctahedronGeometry(1.05, 0); scale = 1; }
-    else if (n.kind === 'Memory') geo = new THREE.CylinderGeometry(0.85, 0.85, 1.0, 6);
-    else if (n.kind === 'DataStore') geo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
-    else if (n.kind === 'Sink') geo = new THREE.IcosahedronGeometry(0.52, 0);
+    if (n.kind === 'Agent') geo = new THREE.OctahedronGeometry(1.05, 0);
+    else if (n.kind === 'Memory') geo = new THREE.BoxGeometry(1.35, 1.0, 1.35);
+    else if (n.kind === 'DataStore') geo = new THREE.BoxGeometry(0.78, 0.78, 0.78);
+    else if (n.kind === 'Sink') geo = new THREE.IcosahedronGeometry(0.56, 0);
     else geo = new THREE.OctahedronGeometry(0.5, 0);
 
     const group = new THREE.Group();
-    const glassTint = n.kind === 'Memory' ? new THREE.Color('#c9d3ea') : tint.clone();
+    const glass = n.kind === 'Memory' ? new THREE.Color('#cfd8ff') : tint.clone();
     const mat = new THREE.MeshPhysicalMaterial({
-      color: glassTint,
+      color: glass,
       metalness: 0,
-      roughness: 0.06,
-      transmission: 0.92,
+      roughness: 0.05,
+      transmission: n.kind === 'Agent' ? 0.62 : 0.85,
       thickness: 1.4,
       ior: 1.5,
       clearcoat: 1,
-      clearcoatRoughness: 0.05,
-      attenuationColor: glassTint,
-      attenuationDistance: 1.1,
+      clearcoatRoughness: 0.04,
+      attenuationColor: glass,
+      attenuationDistance: 1.0,
+      emissive: tint,
+      emissiveIntensity: n.kind === 'Memory' ? 0.05 : n.kind === 'Agent' ? 0.22 : 0.35,
       transparent: true,
-      opacity: 1,
-      envMapIntensity: 0.75,
+      envMapIntensity: 0.9,
     });
     const mesh = new THREE.Mesh(geo, mat);
-    if (n.kind === 'Agent') mesh.scale.set(0.85, 1.55, 0.85);
+    if (n.kind === 'Agent') mesh.scale.set(0.9, 1.6, 0.9);
     mesh.userData = { kind: 'node', id: n.id };
     group.add(mesh);
 
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(geo),
-      new THREE.LineBasicMaterial({ color: n.kind === 'Memory' ? '#dfe6f7' : tint, transparent: true, opacity: 0.75 }),
+      new THREE.LineBasicMaterial({ color: n.kind === 'Memory' ? '#e8eeff' : tint.clone().multiplyScalar(1.4), transparent: true, opacity: 0.85 }),
     );
     edges.scale.copy(mesh.scale);
     group.add(edges);
 
-    // A glowing core shows the crystal's own capabilities.
     const core = new THREE.Mesh(
-      n.kind === 'Agent' ? new THREE.OctahedronGeometry(0.34, 0) : new THREE.SphereGeometry(0.16, 16, 12),
-      new THREE.MeshBasicMaterial({ color: tint.clone().multiplyScalar(bits ? (n.kind === 'Agent' ? 0.55 : 0.8) : 0.4), transparent: true }),
+      n.kind === 'Agent' ? new THREE.OctahedronGeometry(0.36, 0) : new THREE.SphereGeometry(0.15, 16, 12),
+      new THREE.MeshBasicMaterial({ color: tint.clone().multiplyScalar(bits ? 0.8 : 0.5), transparent: true }),
     );
-    if (n.kind === 'Agent') core.scale.set(1, 1.5, 1);
+    if (n.kind === 'Agent') core.scale.set(1, 1.6, 1);
     group.add(core);
 
+    // A soft halo in the crystal's own colour.
+    const haloColour = (n.kind === 'Memory' ? new THREE.Color('#9fb0ff') : tint).clone().multiplyScalar(n.kind === 'Agent' ? 0.55 : 0.45);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: haloColour, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    halo.scale.setScalar(n.kind === 'Agent' ? 5.2 : n.kind === 'Memory' ? 3.4 : 2.2);
+    group.add(halo);
+
     if (n.kind === 'Agent' && bits) {
-      // One small orbiting spark per capability, so a two-capability agent
-      // reads as two colours rather than one blended tint.
+      // One orbiting spark per capability: two capabilities read as two colours.
       const sparks = [];
       [R, B, G].filter((c) => bits & c).forEach((c, i, arr) => {
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[c].clone().multiplyScalar(1.1), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-        s.scale.setScalar(0.42);
+        s.scale.setScalar(0.45);
         s.userData.phase = (i / arr.length) * Math.PI * 2;
         group.add(s);
         sparks.push(s);
@@ -253,20 +267,20 @@ export class PrismScene {
     }
 
     const div = document.createElement('div');
-    div.className = `label ${n.kind === 'Agent' ? 'agent' : ''}`;
-    const text = n.kind === 'Agent' ? n.id : n.kind === 'Memory' ? `${n.name}` : (n.tool ?? n.name ?? n.id);
-    if (n.kind !== 'Agent' && n.kind !== 'Memory') div.classList.add('tool');
-    div.textContent = text;
+    div.className = `label k-${n.kind.toLowerCase()}`;
     if (n.kind === 'Agent') {
-      const caps = document.createElement('span');
-      caps.className = 'caps';
-      caps.innerHTML = `<i class="r ${n.untrusted ? 'on' : ''}"></i><i class="b ${n.private ? 'on' : ''}"></i><i class="g ${n.external ? 'on' : ''}"></i>`;
-      div.appendChild(caps);
+      div.innerHTML = `<span class="name"></span><span class="caps">${[[R, 'r'], [B, 'b'], [G, 'g']].filter(([c]) => bits & c).map(([, k]) => `<i class="${k}"></i>`).join('')}</span>`;
+      div.querySelector('.name').textContent = n.id;
+    } else {
+      div.innerHTML = `<i class="dot"></i><span class="name"></span>`;
+      div.querySelector('.name').textContent = n.kind === 'Memory' ? n.name : (n.tool ?? n.name ?? n.id);
     }
     const label = new CSS2DObject(div);
-    label.position.set(0, n.kind === 'Agent' ? -2.05 : n.kind === 'Memory' ? -1.05 : -0.85, 0);
+    const below = { Agent: -2.25, Memory: -1.25, DataStore: 0.85, Source: -0.85, Sink: -0.9 }[n.kind] ?? -1;
+    label.position.set(n.kind === 'Sink' ? 0.4 : 0, below, 0);
+    label.center.set(n.kind === 'Sink' ? 0 : 0.5, n.kind === 'DataStore' ? 1 : 0);
     group.add(label);
-    return { group, mesh, core, edges, label, div, mat };
+    return { group, mesh, core, edges, halo, label, div, mat };
   }
 
   setGraph(nodes, flows, { fadeIn = new Set() } = {}) {
@@ -291,21 +305,32 @@ export class PrismScene {
     this.frame();
   }
 
+  // A smooth S-curve from crystal surface to crystal surface: mostly
+  // horizontal for flows along the chain, vertical for private-data inputs.
+  curveFor(f, a, b, offset = 0) {
+    const pa = a.group.position;
+    const pb = b.group.position;
+    const vertical = f.kind === 'read_private';
+    const dir = vertical ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(Math.sign(pb.x - pa.x) || 1, 0, 0);
+    const p0 = pa.clone().addScaledVector(pb.clone().sub(pa).normalize(), KIND_RADIUS[a.data.kind] ?? 0.6);
+    const p3 = pb.clone().addScaledVector(pa.clone().sub(pb).normalize(), KIND_RADIUS[b.data.kind] ?? 0.6);
+    const reach = Math.max(1.2, (vertical ? Math.abs(p3.y - p0.y) : Math.abs(p3.x - p0.x)) * 0.45);
+    const side = new THREE.Vector3(0, offset * 0.6, offset);
+    const p1 = p0.clone().addScaledVector(dir, reach).add(side);
+    const p2 = p3.clone().addScaledVector(dir, -reach).add(side);
+    if (!vertical && Math.abs(pb.x - pa.x) < 1) {
+      // Same column (a memory loop): bow outwards instead.
+      p1.z += 2.5;
+      p2.z += 2.5;
+    }
+    return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
+  }
+
   addBeam(f) {
     const a = this.nodes.get(f.src);
     const b = this.nodes.get(f.dst);
     if (!a || !b) return;
-    // Beams start and end at the crystal's surface, never inside it, so the
-    // light of a leak never makes a crystal itself look white.
-    const r = (n) => (n.data.kind === 'Agent' ? 1.25 : n.data.kind === 'Memory' ? 0.95 : 0.62);
-    const dir = b.group.position.clone().sub(a.group.position).normalize();
-    const p0 = a.group.position.clone().addScaledVector(dir, r(a));
-    const p1 = b.group.position.clone().addScaledVector(dir, -r(b));
-    const mid = p0.clone().lerp(p1, 0.5);
-    const bend = Math.min(2.2, p0.distanceTo(p1) * 0.12);
-    mid.y += bend * (f.kind === 'read_private' ? 0.2 : 0.6);
-    mid.z += bend * 0.5 * Math.sin(hash(f.id));
-    const curve = new THREE.QuadraticBezierCurve3(p0, mid, p1);
+    const group = new THREE.Group();
     const material = new THREE.ShaderMaterial({
       vertexShader: beamVertex,
       fragmentShader: beamFragment,
@@ -315,28 +340,37 @@ export class PrismScene {
         time: { value: 0 },
         intensity: { value: 0.3 },
         flow: { value: 0 },
-        opacity: { value: 0.5 },
+        opacity: { value: 0.6 },
+        phase: { value: (hash(f.id) % 100) / 10 },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.05, 8, false), material);
-    mesh.userData = { kind: 'flow', id: f.id };
-    this.world.add(mesh);
-    // A ring marks a human gate. A fix applied in the tab adds one too.
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 10, 36), new THREE.MeshBasicMaterial({ color: GATE.clone().multiplyScalar(1.6), transparent: true }));
+    const seed = hash(f.id);
+    const fibres = [];
+    for (let i = 0; i < FIBRES; i++) {
+      const off = i === 0 ? 0 : (((seed >> (i * 3)) & 7) / 7 - 0.5) * 0.9;
+      const curve = this.curveFor(f, a, b, off);
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.02, 6, false), material);
+      mesh.userData = { kind: 'flow', id: f.id };
+      group.add(mesh);
+      fibres.push({ curve, mesh, core: i === 0 });
+    }
+    const curve = fibres[0].curve;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.055, 10, 40), new THREE.MeshBasicMaterial({ color: GATE.clone().multiplyScalar(1.5), transparent: true }));
     ring.position.copy(curve.getPoint(0.5));
     ring.lookAt(curve.getPoint(0.55));
     ring.visible = !!f.gated;
-    mesh.add(ring); // the tube has an identity transform, so world = local
-    this.beams.set(f.id, { flow: f, mesh, material, curve, ring, radius: 0.05 });
+    group.add(ring);
+    this.world.add(group);
+    this.beams.set(f.id, { flow: f, group, mesh: fibres[0].mesh, fibres, material, curve, ring, radius: -1 });
   }
 
   // Colour every beam from the leak paths Relate returned.
   setLeaks(leakPaths, flows) {
     this.leakPaths = leakPaths;
-    const onLeak = new Map(); // flow id -> {start, end} bits, OR-ed over paths
+    const onLeak = new Map();
     for (const p of leakPaths) {
       let acc = 0;
       p.nodes.forEach((id, i) => {
@@ -349,15 +383,14 @@ export class PrismScene {
         onLeak.set(fid, { start: cur.start | startBits, end: cur.end | endBits });
       });
     }
-    // Off-path beams: carry the light that reaches them, but never white.
+    // Off-path beams carry the light that reaches them, but never white.
     const reach = new Map();
     for (const n of this.nodeData.values()) reach.set(n.id, adds(n) & (R | B));
     for (let k = 0; k < 8; k++) {
       for (const f of flows) {
         if (f.gated || f.cut) continue;
         const s = reach.get(f.src) ?? 0;
-        const add = adds(this.nodeData.get(f.dst)) & (R | B);
-        reach.set(f.dst, (reach.get(f.dst) ?? 0) | s | add);
+        reach.set(f.dst, (reach.get(f.dst) ?? 0) | s | (adds(this.nodeData.get(f.dst)) & (R | B)));
       }
     }
     for (const f of flows) {
@@ -370,22 +403,20 @@ export class PrismScene {
       if (leak) {
         u.c0.value.copy(PALETTE[leak.start]);
         u.c1.value.copy(PALETTE[leak.end]);
-        u.intensity.value = leak.end === 7 ? 1.25 : 0.72;
+        u.intensity.value = leak.end === 7 ? 1.35 : 0.95;
         u.flow.value = 1;
-        u.opacity.value = 1;
-        this.setRadius(b, leak.end === 7 ? 0.085 : 0.06);
+        this.setRadius(b, leak.end === 7 ? 0.05 : 0.04);
       } else {
         const s = (reach.get(f.src) ?? 0) | adds(this.nodeData.get(f.src));
-        const start = (s === 7 ? 3 : s) & 7;
+        const start = s === 7 ? 3 : s;
         let end = start | (adds(this.nodeData.get(f.dst)) & (R | B));
         if (f.kind === 'send') end = start | G;
         if (end === 7) end = 3;
         u.c0.value.copy(PALETTE[start]);
         u.c1.value.copy(PALETTE[end]);
-        u.intensity.value = f.cut ? 0.16 : f.gated ? 0.18 : 0.22;
+        u.intensity.value = f.cut ? 0.14 : f.gated ? 0.2 : 0.3;
         u.flow.value = 0;
-        u.opacity.value = 0.6;
-        this.setRadius(b, 0.03);
+        this.setRadius(b, 0.016);
       }
       const showRing = !!(f.gated || f.cut);
       if (showRing && !b.ring.visible) {
@@ -398,9 +429,11 @@ export class PrismScene {
   }
 
   setRadius(b, r) {
-    if (Math.abs(b.radius - r) < 1e-3) return;
-    b.mesh.geometry.dispose();
-    b.mesh.geometry = new THREE.TubeGeometry(b.curve, 48, r, 10, false);
+    if (Math.abs(b.radius - r) < 1e-4) return;
+    for (const fb of b.fibres) {
+      fb.mesh.geometry.dispose();
+      fb.mesh.geometry = new THREE.TubeGeometry(fb.curve, 64, fb.core ? r * 1.6 : r, 6, false);
+    }
     b.radius = r;
   }
 
@@ -415,13 +448,14 @@ export class PrismScene {
     const nodesOn = p ? new Set(p.nodes) : null;
     for (const [id, b] of this.beams) {
       const dim = on && !on.has(id);
-      b.material.uniforms.opacity.value = dim ? 0.08 : b.leak ? 1 : 0.6;
+      b.material.uniforms.opacity.value = dim ? 0.06 : b.leak ? 1 : 0.65;
     }
     for (const [id, n] of this.nodes) {
       const dim = nodesOn && !nodesOn.has(id);
       n.mat.opacity = dim ? 0.25 : 1;
-      n.edges.material.opacity = dim ? 0.15 : 0.75;
+      n.edges.material.opacity = dim ? 0.15 : 0.85;
       n.core.material.opacity = dim ? 0.2 : 1;
+      n.halo.material.opacity = dim ? 0.15 : 1;
       n.div.classList.toggle('dim', !!dim);
     }
   }
@@ -433,16 +467,17 @@ export class PrismScene {
       const curves = p.flows.map((fid) => this.beams.get(fid)?.curve).filter(Boolean);
       if (!curves.length) continue;
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[R].clone().multiplyScalar(2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      sprite.scale.setScalar(1.1);
+      sprite.scale.setScalar(1.2);
       sprite.visible = false;
       this.world.add(sprite);
       const lengths = curves.map((c) => c.getLength());
-      const total = lengths.reduce((a, b) => a + b, 0);
+      const total = lengths.reduce((x, y) => x + y, 0);
       let acc = 0;
       const bitsAt = p.nodes.map((id) => (acc |= adds(this.nodeData.get(id))));
       const sink = this.nodes.get(p.nodes[p.nodes.length - 1]);
       this.effects.push({
-        t: -delay, dur: total / speed,
+        t: -delay,
+        dur: total / speed,
         step: (k) => {
           sprite.visible = k > 0;
           let d = k * total;
@@ -465,7 +500,7 @@ export class PrismScene {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[bits].clone().multiplyScalar(3), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.position.copy(position);
     this.world.add(s);
-    this.effects.push({ t: 0, dur: 0.9, step: (k) => { s.scale.setScalar(0.5 + k * 4.5); s.material.opacity = 1 - k; }, done: () => this.world.remove(s) });
+    this.effects.push({ t: 0, dur: 0.9, step: (k) => { s.scale.setScalar(0.5 + k * 5); s.material.opacity = 1 - k; }, done: () => this.world.remove(s) });
   }
 
   shatter(flowIds) {
@@ -474,8 +509,8 @@ export class PrismScene {
       if (!b) continue;
       const shards = [];
       const colour = b.material.uniforms.c1.value.clone();
-      for (let i = 0; i < 70; i++) {
-        const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.06 + Math.random() * 0.08), new THREE.MeshBasicMaterial({ color: colour.clone().multiplyScalar(2), transparent: true }));
+      for (let i = 0; i < 80; i++) {
+        const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.06 + Math.random() * 0.09), new THREE.MeshBasicMaterial({ color: colour.clone().multiplyScalar(2), transparent: true }));
         m.position.copy(b.curve.getPoint(0.15 + Math.random() * 0.7));
         m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 6, (Math.random() - 0.3) * 6, (Math.random() - 0.5) * 6);
         m.userData.spin = new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8);
@@ -484,7 +519,8 @@ export class PrismScene {
       }
       let last = 0;
       this.effects.push({
-        t: 0, dur: 1.6,
+        t: 0,
+        dur: 1.6,
         step: (k) => {
           const dt = k - last;
           last = k;
@@ -508,11 +544,15 @@ export class PrismScene {
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     this.world.position.set(-c.x, -c.y + 0.6, -c.z);
+    const floor = -size.y / 2 - 2.6;
+    this.platform.position.set(0, floor + 0.6, 0);
+    this.platform.scale.setScalar(Math.max(0.8, size.x / 26));
+    this.ground.position.set(0, floor - 5, 0);
     const aspect = this.camera.aspect || 1.6;
-    const usable = aspect * (1 - Math.min(0.3, 420 / Math.max(1, this.container.clientWidth)));
-    const fit = Math.max((size.x / Math.max(1, usable)) * 1.45, size.y * 1.55, 16);
-    this.camera.position.set(fit * 0.1, fit * 0.16, fit * 1.0);
-    this.controls.target.set(0, 0, 0);
+    const usable = aspect * (1 - Math.min(0.3, 430 / Math.max(1, this.container.clientWidth)));
+    const fit = Math.max((size.x / Math.max(1, usable)) * 1.95, size.y * 2.1, 17);
+    this.camera.position.set(fit * 0.05, fit * 0.13, fit * 1.0);
+    this.controls.target.set(0, -1.2, 0);
     this.controls.update();
   }
 
@@ -521,8 +561,7 @@ export class PrismScene {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    this.raycaster.params.Mesh = { threshold: 0.2 };
-    const targets = [...[...this.nodes.values()].map((n) => n.mesh), ...[...this.beams.values()].map((b) => b.mesh)];
+    const targets = [...[...this.nodes.values()].map((n) => n.mesh), ...[...this.beams.values()].flatMap((b) => b.fibres.map((f) => f.mesh))];
     const hit = this.raycaster.intersectObjects(targets, false)[0];
     this.onPick?.(hit ? hit.object.userData : null);
   }
@@ -530,6 +569,10 @@ export class PrismScene {
   tick() {
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
+    this.sky.position.copy(this.camera.position);
+    this.sky.material.uniforms.time.value = t;
+    for (const r of this.platform.userData.rings) r.material.uniforms.time.value = t;
+    this.platform.rotation.y = t * 0.03;
     for (const b of this.beams.values()) b.material.uniforms.time.value = t;
     for (const n of this.nodes.values()) {
       const g = n.group;
@@ -541,7 +584,7 @@ export class PrismScene {
       const sparks = g.userData.sparks;
       if (sparks) sparks.forEach((sp) => {
         const a = t * 1.1 + sp.userData.phase;
-        sp.position.set(Math.cos(a) * 1.25, Math.sin(a * 0.7) * 0.6, Math.sin(a) * 1.25);
+        sp.position.set(Math.cos(a) * 1.3, Math.sin(a * 0.7) * 0.6, Math.sin(a) * 1.3);
       });
     }
     this.effects = this.effects.filter((fx) => {
@@ -567,5 +610,5 @@ function easeOutBack(k) {
 function hash(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
+  return Math.abs(h);
 }
