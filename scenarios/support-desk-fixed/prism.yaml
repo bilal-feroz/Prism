@@ -1,0 +1,57 @@
+name: support-desk-fixed
+description: >
+  The support-desk crew after the two changes Prism recommends: a human
+  approval gate on the analyst -> notifier handoff, and the researcher's
+  fetch limited to an allowlist of domains (modelled as removing its open
+  fetch). Zero leak paths remain.
+based_on: scenarios/support-desk plus `prism fix`
+mcp_config: ../support-desk/mcp.json
+
+servers:
+  crm:
+    description: Internal CRM exposed over MCP (in-house server, tools listed here)
+    tools:
+      - name: search_contacts
+        description: Search customer contacts by name, email or company and return their personal details and phone numbers.
+      - name: get_account
+        description: Get a customer account with plan, contract value, renewal date and private account notes.
+  docs-allowlist:
+    description: fetch behind a proxy that only reaches docs.acme.com and status pages
+    tools:
+      - name: read_docs_page
+        description: Read a page from the allowlisted documentation and status sites only.
+
+memory:
+  case_notes:
+    description: Shared LangGraph store namespace ("support/cases") that every agent can read.
+
+agents:
+  intake:
+    role: Support intake
+    tools: [gmail.read_email, gmail.search_emails, zendesk.get_ticket, zendesk.list_tickets]
+    writes: [case_notes]
+    handoff_to: [analyst]
+  researcher:
+    role: Case researcher
+    tools: [docs-allowlist.read_docs_page, brave-search.brave_web_search]
+    reads: [case_notes]
+    writes: [case_notes]
+  analyst:
+    role: Account analyst
+    tools: [crm.search_contacts, crm.get_account, stripe.list_invoices]
+    reads: [case_notes]
+    handoff_to: [notifier]
+  notifier:
+    role: Notifier
+    tools: [slack.slack_post_message, slack.slack_reply_to_thread, zendesk.reply_to_ticket]
+
+gates:
+  - tool: zendesk.reply_to_ticket
+    agent: notifier
+    approver: support lead
+  - handoff: analyst -> notifier
+    approver: support lead
+    note: The lead approves each digest before the notifier posts it.
+
+expect:
+  leaks: false

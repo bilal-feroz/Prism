@@ -1,0 +1,10 @@
+# Human-confirmed capability labels (labeled_by: human).
+# These override the rule, full-text and vector stages for the tools named.
+docs-allowlist.read_docs_page:
+  untrusted: true
+  private: false
+  external: false
+  note: The proxy only reaches docs.acme.com and statuspage.io, so a URL cannot carry data to an attacker.
+gmail.draft_email:
+  external: false
+  note: Drafts stay in the mailbox until a person sends them.

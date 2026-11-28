@@ -1,0 +1,15 @@
+# Human-confirmed capability labels (labeled_by: human).
+# These override the rule, full-text and vector stages for the tools named.
+gmail.read_email:
+  untrusted: true
+  private: true
+  external: false
+  note: Mail is written by whoever sends it, and the inbox holds customer PII.
+slack.slack_post_message:
+  untrusted: false
+  private: false
+  external: true
+  note: '#support-leads includes contractors from an outside agency.'
+gmail.draft_email:
+  external: false
+  note: Drafts stay in the mailbox until a person sends them.
