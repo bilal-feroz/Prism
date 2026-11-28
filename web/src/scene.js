@@ -11,7 +11,6 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { layout } from './layout.js';
-import { sky, planet, landscape, heightAt, HAZE } from './backdrop.js';
 
 export const R = 1; // untrusted
 export const B = 2; // private
@@ -102,7 +101,7 @@ export class PrismScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.toneMappingExposure = 1.0;
     container.appendChild(this.renderer.domElement);
 
     this.labels = new CSS2DRenderer();
@@ -111,20 +110,18 @@ export class PrismScene {
     container.appendChild(this.labels.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(HAZE, 0.0042);
+    this.scene.background = new THREE.Color('#05060b');
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     this.camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 700);
-    this.camera.layers.enable(1); // layer 1: seen by the camera, skipped by the water's reflection
     this.applyViewOffset(w, h);
     this.camera.position.set(2, 5, 34);
     this.scene.add(this.camera);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    // A slow sway rather than a full orbit, so the skyline and planet stay in
-    // frame; it pauses while someone drags the view.
+    // A slow sway rather than a full orbit; it pauses while someone drags the view.
     this.controls.autoRotate = false;
     this.sway = { on: true, base: 0, resumeAt: 0 };
     this.controls.addEventListener('start', () => { this.sway.on = false; });
@@ -144,18 +141,6 @@ export class PrismScene {
     rim2.position.set(40, 8, -20);
     this.scene.add(rim2);
 
-    // Backdrop: sky and planet stay fixed in view; the landscape belongs to the world.
-    this.sky = sky();
-    this.scene.add(this.sky);
-    this.planet = planet();
-    this.planet.position.set(66, 90, -250);
-    this.planet.scale.setScalar(0.72);
-    this.planet.traverse((o) => o.layers.set(1));
-    this.camera.add(this.planet);
-    this.land = landscape(this.renderer);
-    this.scene.add(this.land.group);
-    this.pillars = new THREE.Group();
-    this.scene.add(this.pillars);
 
     this.world = new THREE.Group();
     this.scene.add(this.world);
@@ -163,7 +148,8 @@ export class PrismScene {
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.68, 0.48, 0.26);
+    // Kept low on purpose: a soft edge on the light, not a haze over the scene.
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.3, 0.32, 0.6);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
@@ -178,7 +164,7 @@ export class PrismScene {
   // Keep the graph centred in the space the panel and HUD leave free.
   applyViewOffset(w, h) {
     const panel = w > 900 ? Math.min(430, w * 0.3) : 0;
-    this.camera.setViewOffset(w, h, panel * 0.6, h > 600 ? h * 0.08 : 0, w, h);
+    this.camera.setViewOffset(w, h, panel * 0.55, h > 600 ? h * 0.115 : 0, w, h);
   }
 
   resize() {
@@ -223,7 +209,7 @@ export class PrismScene {
       color: glass,
       metalness: 0,
       roughness: 0.05,
-      transmission: n.kind === 'Agent' ? 0.62 : 0.85,
+      transmission: n.kind === 'Agent' ? 0.3 : 0.6,
       thickness: 1.4,
       ior: 1.5,
       clearcoat: 1,
@@ -231,7 +217,7 @@ export class PrismScene {
       attenuationColor: glass,
       attenuationDistance: 1.0,
       emissive: tint,
-      emissiveIntensity: n.kind === 'Memory' ? 0.05 : n.kind === 'Agent' ? 0.22 : 0.35,
+      emissiveIntensity: n.kind === 'Memory' ? 0.02 : n.kind === 'Agent' ? 0.07 : 0.12,
       transparent: true,
       envMapIntensity: 0.9,
     });
@@ -242,30 +228,25 @@ export class PrismScene {
 
     const edges = new THREE.LineSegments(
       new THREE.EdgesGeometry(geo),
-      new THREE.LineBasicMaterial({ color: n.kind === 'Memory' ? '#e8eeff' : tint.clone().multiplyScalar(1.4), transparent: true, opacity: 0.85 }),
+      new THREE.LineBasicMaterial({ color: n.kind === 'Memory' ? '#c9d2ee' : tint.clone(), transparent: true, opacity: 0.7 }),
     );
     edges.scale.copy(mesh.scale);
     group.add(edges);
 
     const core = new THREE.Mesh(
       n.kind === 'Agent' ? new THREE.OctahedronGeometry(0.36, 0) : new THREE.SphereGeometry(0.15, 16, 12),
-      new THREE.MeshBasicMaterial({ color: tint.clone().multiplyScalar(bits ? 0.8 : 0.5), transparent: true }),
+      new THREE.MeshBasicMaterial({ color: tint.clone().multiplyScalar(bits ? 0.42 : 0.28), transparent: true }),
     );
     if (n.kind === 'Agent') core.scale.set(1, 1.6, 1);
     group.add(core);
 
-    // A soft halo in the crystal's own colour.
-    const haloColour = (n.kind === 'Memory' ? new THREE.Color('#9fb0ff') : tint).clone().multiplyScalar(n.kind === 'Agent' ? 0.4 : 0.38);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: haloColour, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    halo.scale.setScalar(n.kind === 'Agent' ? 5.2 : n.kind === 'Memory' ? 3.4 : 2.2);
-    group.add(halo);
 
     if (n.kind === 'Agent' && bits) {
       // One orbiting spark per capability: two capabilities read as two colours.
       const sparks = [];
       [R, B, G].filter((c) => bits & c).forEach((c, i, arr) => {
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[c].clone().multiplyScalar(1.1), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-        s.scale.setScalar(0.45);
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[c].clone().multiplyScalar(0.7), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+        s.scale.setScalar(0.3);
         s.userData.phase = (i / arr.length) * Math.PI * 2;
         group.add(s);
         sparks.push(s);
@@ -287,7 +268,7 @@ export class PrismScene {
     label.position.set(n.kind === 'Sink' ? 0.4 : 0, below, 0);
     label.center.set(n.kind === 'Sink' ? 0 : 0.5, n.kind === 'DataStore' ? 1 : 0);
     group.add(label);
-    return { group, mesh, core, edges, halo, label, div, mat };
+    return { group, mesh, core, edges, label, div, mat };
   }
 
   setGraph(nodes, flows, { fadeIn = new Set() } = {}) {
@@ -410,7 +391,7 @@ export class PrismScene {
       if (leak) {
         u.c0.value.copy(PALETTE[leak.start]);
         u.c1.value.copy(PALETTE[leak.end]);
-        u.intensity.value = leak.end === 7 ? 1.35 : 0.95;
+        u.intensity.value = leak.end === 7 ? 0.95 : 0.62;
         u.flow.value = 1;
         this.setRadius(b, leak.end === 7 ? 0.05 : 0.04);
       } else {
@@ -421,7 +402,7 @@ export class PrismScene {
         if (end === 7) end = 3;
         u.c0.value.copy(PALETTE[start]);
         u.c1.value.copy(PALETTE[end]);
-        u.intensity.value = f.cut ? 0.14 : f.gated ? 0.2 : 0.3;
+        u.intensity.value = f.cut ? 0.1 : f.gated ? 0.16 : 0.22;
         u.flow.value = 0;
         this.setRadius(b, 0.016);
       }
@@ -462,7 +443,6 @@ export class PrismScene {
       n.mat.opacity = dim ? 0.25 : 1;
       n.edges.material.opacity = dim ? 0.15 : 0.85;
       n.core.material.opacity = dim ? 0.2 : 1;
-      n.halo.material.opacity = dim ? 0.15 : 1;
       n.div.classList.toggle('dim', !!dim);
     }
   }
@@ -473,7 +453,7 @@ export class PrismScene {
     for (const p of paths) {
       const curves = p.flows.map((fid) => this.beams.get(fid)?.curve).filter(Boolean);
       if (!curves.length) continue;
-      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[R].clone().multiplyScalar(2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[R].clone().multiplyScalar(1.3), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
       sprite.scale.setScalar(1.2);
       sprite.visible = false;
       this.world.add(sprite);
@@ -491,7 +471,7 @@ export class PrismScene {
           let i = 0;
           while (i < curves.length - 1 && d > lengths[i]) { d -= lengths[i]; i++; }
           sprite.position.copy(curves[i].getPoint(Math.min(1, d / lengths[i])));
-          sprite.material.color.copy(PALETTE[bitsAt[Math.min(i + (d / lengths[i] > 0.5 ? 1 : 0), bitsAt.length - 1)]]).multiplyScalar(2);
+          sprite.material.color.copy(PALETTE[bitsAt[Math.min(i + (d / lengths[i] > 0.5 ? 1 : 0), bitsAt.length - 1)]]).multiplyScalar(1.3);
         },
         done: () => {
           this.world.remove(sprite);
@@ -504,7 +484,7 @@ export class PrismScene {
   }
 
   flash(position, bits) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[bits].clone().multiplyScalar(3), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: PALETTE[bits].clone().multiplyScalar(1.6), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     s.position.copy(position);
     this.world.add(s);
     this.effects.push({ t: 0, dur: 0.9, step: (k) => { s.scale.setScalar(0.5 + k * 5); s.material.opacity = 1 - k; }, done: () => this.world.remove(s) });
@@ -551,64 +531,15 @@ export class PrismScene {
     const c = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     this.world.position.set(-c.x, -c.y + 0.6, -c.z);
-    // Put the island's top a few units under the lowest crystal.
-    const floor = -size.y / 2 - 1.6;
-    this.land.group.position.set(0, floor - 3.5 - Math.max(0, heightAt(0, 0)), 0);
-    this.land.group.updateMatrixWorld(true);
-    this.world.updateMatrixWorld(true);
-    this.buildPillars();
     const aspect = this.camera.aspect || 1.6;
     const usable = aspect * (1 - Math.min(0.3, 430 / Math.max(1, this.container.clientWidth)));
-    const fit = Math.max((size.x / Math.max(1, usable)) * 1.95, size.y * 2.1, 17);
-    this.camera.position.set(fit * 0.05, fit * 0.22, fit * 0.98);
+    const fit = Math.max((size.x / Math.max(1, usable)) * 1.72, size.y * 1.9, 16);
+    this.camera.position.set(fit * 0.05, fit * 0.12, fit * 0.98);
     this.controls.target.set(0, -1.2, 0);
     this.controls.update();
     const off = this.camera.position.clone().sub(this.controls.target);
     this.sway.base = Math.atan2(off.x, off.z);
     this.sway.on = true;
-  }
-
-  // A thin column of light from each crystal down to the ground, and a pad
-  // where it lands, so the graph reads as standing over the island.
-  buildPillars() {
-    for (const c of [...this.pillars.children]) {
-      c.geometry?.dispose?.();
-      this.pillars.remove(c);
-    }
-    const seaY = this.land.group.position.y;
-    const p = new THREE.Vector3();
-    for (const n of this.nodes.values()) {
-      n.group.getWorldPosition(p);
-      const ground = seaY + Math.max(0.05, heightAt(p.x, p.z));
-      const top = p.y - (KIND_RADIUS[n.data.kind] ?? 0.6) * (n.data.kind === 'Agent' ? 1.3 : 1);
-      const len = top - ground;
-      if (len < 0.5) continue;
-      const tint = n.data.kind === 'Memory' ? new THREE.Color('#9fb0ff') : PALETTE[nodeBits(n.data)].clone();
-      const big = n.data.kind === 'Agent' || n.data.kind === 'Memory';
-      const col = new THREE.Mesh(
-        new THREE.CylinderGeometry(big ? 0.06 : 0.035, big ? 0.06 : 0.035, len, 8, 1, true),
-        new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-          uniforms: { c: { value: tint.multiplyScalar(big ? 0.9 : 0.6) } },
-          vertexShader: `varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          fragmentShader: `uniform vec3 c; varying float vY; void main() { gl_FragColor = vec4(c * (0.15 + 0.85 * pow(clamp(vY, 0.0, 1.0), 1.6)), 1.0); }`,
-        }),
-      );
-      col.position.set(p.x, ground + len / 2, p.z);
-      this.pillars.add(col);
-      const pad = new THREE.Mesh(
-        new THREE.RingGeometry(0.1, big ? 1.4 : 0.7, 40),
-        new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-          uniforms: { c: { value: tint.clone() } },
-          vertexShader: `varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          fragmentShader: `uniform vec3 c; varying vec2 vP; void main() { float r = length(vP) / ${big ? '1.4' : '0.7'}; float a = smoothstep(1.0, 0.75, r) * (0.25 + 0.75 * smoothstep(0.55, 0.9, r)); gl_FragColor = vec4(c * a * 0.9, 1.0); }`,
-        }),
-      );
-      pad.rotation.x = -Math.PI / 2;
-      pad.position.set(p.x, ground + 0.08, p.z);
-      this.pillars.add(pad);
-    }
   }
 
   pick(e) {
@@ -622,25 +553,8 @@ export class PrismScene {
   }
 
   tick() {
-    const raw = this.clock.getDelta();
-    const dt = Math.min(0.05, raw);
+    const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
-    // If frames stay slow for a few seconds, drop the water reflection.
-    if (this.land.hasReflection && t > 3 && t < 12) {
-      this.perf = this.perf ?? { n: 0, sum: 0 };
-      this.perf.n += 1;
-      this.perf.sum += raw;
-      if (this.perf.n >= 90) {
-        if (this.perf.sum / this.perf.n > 1 / 28) {
-          this.land.dropReflection();
-          this.land.hasReflection = false;
-        }
-        this.perf = { n: 0, sum: 0 };
-      }
-    }
-    this.sky.position.copy(this.camera.position);
-    this.sky.material.uniforms.time.value = t;
-    this.land.update(t);
     if (!this.sway.on && this.sway.resumeAt && t > this.sway.resumeAt) {
       const off = this.camera.position.clone().sub(this.controls.target);
       this.sway.base = Math.atan2(off.x, off.z) - 0.16 * Math.sin(t * 0.06);
