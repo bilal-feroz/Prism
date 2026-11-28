@@ -40,6 +40,7 @@ agents:
     role: Account analyst
     description: Joins each case with the customer's CRM account and billing history and drafts the daily digest.
     tools: [crm.search_contacts, crm.get_account, stripe.list_invoices]
+    servers: [github]   # so the analyst can link cases to bug reports
     reads: [case_notes]
     handoff_to: [notifier]
 
