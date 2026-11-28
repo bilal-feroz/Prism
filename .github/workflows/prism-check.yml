@@ -1,0 +1,54 @@
+name: Prism leak-path check
+
+# Every committed stores/<name>.rl is the approved security posture of one
+# system. On a pull request, Prism rebuilds each changed scenario from its
+# configs and compares it with that snapshot: new leak paths fail the check,
+# and the report (with the cheapest fix) is posted on the pull request.
+
+on:
+  pull_request:
+    paths:
+      - 'scenarios/**'
+      - 'prism/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e .
+      - name: Check every scenario against its committed store
+        id: check
+        run: |
+          status=0
+          echo "" > report.md
+          for dir in scenarios/*/; do
+            name=$(basename "$dir")
+            [ -f "$dir/prism.yaml" ] || continue
+            [ -f "stores/$name.rl" ] || { echo "no stores/$name.rl yet: run prism build $dir" >> report.md; continue; }
+            if ! prism check "$dir" --against "stores/$name.rl" --markdown-out "check-$name.md"; then
+              status=1
+            fi
+            cat "check-$name.md" >> report.md
+            echo "" >> report.md
+          done
+          echo "failed=$status" >> "$GITHUB_OUTPUT"
+      - name: Comment on the pull request
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --body-file report.md --edit-last \
+            || gh pr comment ${{ github.event.pull_request.number }} --body-file report.md
+      - name: Fail when a change adds leak paths
+        if: steps.check.outputs.failed == '1'
+        run: |
+          echo "This change adds leak paths. Fix them, or rebuild the store with 'prism build' to accept the new posture explicitly."
+          exit 1
