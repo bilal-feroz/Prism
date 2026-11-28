@@ -40,7 +40,8 @@ def test_every_leak_path_runs_source_private_agent_sink(desk):
     for p in A.leak_paths(desk):
         assert p.nodes[0].startswith("src:") and p.nodes[-1].startswith("sink:")
         assert p.private_agents, "a leak path needs an agent with private data"
-        assert len(set(p.nodes)) == len(p.nodes), "ACYCLIC: no node twice"
+        if not p.relay:
+            assert len(set(p.nodes)) == len(p.nodes), "ACYCLIC: no node twice"
 
 
 def test_fix_is_minimal_and_verified(desk):
@@ -151,3 +152,21 @@ def test_committed_stores_open_and_match_their_configs():
         with scratch_copy(store) as s:
             assert {p.key for p in A.leak_paths(s)} == {p.key for p in A.leak_paths(fresh.store)}, sc.name
         fresh.store.close()
+
+
+def test_relay_leak_through_shared_memory_is_found():
+    # chapter_writer reads crew memory, reads private Notion pages, and writes
+    # memory again: the leak passes the memory node twice.
+    res = build(load_scenario(ROOT / "bench" / "configs" / "crewai-content-team-memory.yaml"))
+    paths = A.leak_paths(res.store)
+    assert paths and all(p.relay for p in paths)
+    assert all(p.nodes.count("crew_memory") == 2 for p in paths)
+    plan = A.plan_fix(res.store, paths)
+    assert plan.after == 0
+    res.store.close()
+
+
+def test_render_to_url_counts_as_outbound():
+    res = build(load_scenario(ROOT / "bench" / "incidents" / "echoleak-m365-copilot.yaml"))
+    assert res.decisions["m365.render_markdown_image"].caps["external"]
+    res.store.close()
