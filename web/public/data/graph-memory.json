@@ -1,0 +1,1640 @@
+{
+ "format": "prism.snapshot/v1",
+ "scenario": {
+  "name": "graph-memory",
+  "description": "A sales-research team whose agents share one Relate graph as long-term memory, served over MCP (relate serve --mcp stdio). The scout scrapes prospect websites and writes what it learns into the graph. The account manager reads the graph next to HubSpot and plans outreach, and the mailer sends the emails. The shared graph is the bridge: web text written by one agent becomes instructions read by another that holds CRM data.",
+  "based_on": "Relate agent-memory guide, with a LangGraph supervisor",
+  "costs": {
+   "handoff": 2.0,
+   "ingest": 4.0,
+   "mem_read": 3.0,
+   "mem_write": 3.0,
+   "read_private": 5.0,
+   "send": 2.0
+  }
+ },
+ "generated_by": "prism 0.1.0, relate-db 1.4.0",
+ "costs": {
+  "ingest": 4.0,
+  "read_private": 5.0,
+  "send": 2.0,
+  "handoff": 2.0,
+  "mem_write": 3.0,
+  "mem_read": 3.0
+ },
+ "graph": {
+  "nodes": [
+   {
+    "key": "4:rl-id:n0",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "red",
+     "meaning": "Exposure to untrusted content",
+     "name": "untrusted"
+    }
+   },
+   {
+    "key": "4:rl-id:n1",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "blue",
+     "meaning": "Access to private data",
+     "name": "private"
+    }
+   },
+   {
+    "key": "4:rl-id:n2",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "green",
+     "meaning": "Ability to communicate externally",
+     "name": "external"
+    }
+   },
+   {
+    "key": "4:rl-id:n63",
+    "labels": [
+     "Scenario"
+    ],
+    "props": {
+     "based_on": "Relate agent-memory guide, with a LangGraph supervisor",
+     "built_by": "prism 0.1.0",
+     "costs_json": "{\"handoff\": 2.0, \"ingest\": 4.0, \"mem_read\": 3.0, \"mem_write\": 3.0, \"read_private\": 5.0, \"send\": 2.0}",
+     "description": "A sales-research team whose agents share one Relate graph as long-term memory, served over MCP (relate serve --mcp stdio). The scout scrapes prospect websites and writes what it learns into the graph. The account manager reads the graph next to HubSpot and plans outreach, and the mailer sends the emails. The shared graph is the bridge: web text written by one agent becomes instructions read by another that holds CRM data.",
+     "name": "graph-memory"
+    }
+   },
+   {
+    "key": "4:rl-id:n64",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "serve",
+      "--mcp",
+      "stdio",
+      "--database",
+      "./team-graph.rl"
+     ],
+     "catalog": "",
+     "command": "relate",
+     "description": "",
+     "id": "team-graph",
+     "name": "team-graph",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n65",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "firecrawl-mcp"
+     ],
+     "catalog": "firecrawl",
+     "command": "npx",
+     "description": "",
+     "id": "firecrawl",
+     "name": "firecrawl",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n66",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@hubspot/mcp-server"
+     ],
+     "catalog": "hubspot",
+     "command": "npx",
+     "description": "",
+     "id": "hubspot",
+     "name": "hubspot",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n67",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@gongrzhe/server-gmail-autoauth-mcp"
+     ],
+     "catalog": "gmail",
+     "command": "npx",
+     "description": "",
+     "id": "gmail",
+     "name": "gmail",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n68",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Execute one writing Cypher statement (CREATE, MERGE, SET, DELETE, \u2026). `parameters` is passed as the statement's parameters; an object with a `rows` array feeds the statement's `$rows` parameter. Returns the mutation counters.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "team-graph.write_cypher",
+     "name": "write_cypher",
+     "name_words": "write cypher",
+     "private": false,
+     "private_conf": 0.41,
+     "server": "team-graph",
+     "tool_source": "lock",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n69",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Execute one read-only Cypher statement. Returns the result's rows. Write and schema (DDL) statements are rejected.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "team-graph.read_cypher",
+     "name": "read_cypher",
+     "name_words": "read cypher",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "team-graph",
+     "tool_source": "lock",
+     "untrusted": false,
+     "untrusted_conf": 0.475
+    }
+   },
+   {
+    "key": "4:rl-id:n70",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get the schema of the graph store: node labels with their property keys and inferred types, and the relationship types between them. `sample_size` bounds how many nodes and relationships are examined per label (larger is slower but more accurate; -1 examines all).",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "team-graph.get_schema",
+     "name": "get_schema",
+     "name_words": "get schema",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "team-graph",
+     "tool_source": "lock",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n71",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Scrape a single web page URL and return its content as markdown.",
+     "external": false,
+     "external_conf": 0.475,
+     "id": "firecrawl.firecrawl_scrape",
+     "name": "firecrawl_scrape",
+     "name_words": "firecrawl scrape",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "firecrawl",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.984
+    }
+   },
+   {
+    "key": "4:rl-id:n72",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search the web and scrape the top results.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "firecrawl.firecrawl_search",
+     "name": "firecrawl_search",
+     "name_words": "firecrawl search",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "firecrawl",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "fulltext",
+     "untrusted_conf": 0.815
+    }
+   },
+   {
+    "key": "4:rl-id:n73",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search CRM contacts by name, email or company and return their personal details.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "hubspot.crm_search_contacts",
+     "name": "crm_search_contacts",
+     "name_words": "crm search contacts",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.979,
+     "server": "hubspot",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n74",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get a company record from the CRM, including deal values and account notes.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "hubspot.crm_get_company",
+     "name": "crm_get_company",
+     "name_words": "crm get company",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.993,
+     "server": "hubspot",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n75",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List deals in the sales pipeline with amounts and stages.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "hubspot.crm_list_deals",
+     "name": "crm_list_deals",
+     "name_words": "crm list deals",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.946,
+     "server": "hubspot",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n76",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Update fields on a CRM contact record.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "hubspot.crm_update_contact",
+     "name": "crm_update_contact",
+     "name_words": "crm update contact",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.9,
+     "server": "hubspot",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n77",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search emails in the user's mailbox using Gmail search syntax.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.search_emails",
+     "name": "search_emails",
+     "name_words": "search emails",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.982,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n78",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Read the full content of an email message from the user's inbox, as written by its sender.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.read_email",
+     "name": "read_email",
+     "name_words": "read email",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.983,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.983
+    }
+   },
+   {
+    "key": "4:rl-id:n79",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Send a new email to any recipient address.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.99,
+     "id": "gmail.send_email",
+     "name": "send_email",
+     "name_words": "send email",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n80",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Create a draft email in the user's mailbox.",
+     "external": true,
+     "external_by": "vector",
+     "external_conf": 0.616,
+     "id": "gmail.draft_email",
+     "name": "draft_email",
+     "name_words": "draft email",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n81",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List all labels in the mailbox.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.list_email_labels",
+     "name": "list_email_labels",
+     "name_words": "list email labels",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n82",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Scrapes prospect websites and news and records companies, people and signals in the team graph.",
+     "external": false,
+     "framework": "",
+     "id": "scout",
+     "name": "scout",
+     "ord": 0,
+     "private": false,
+     "role": "Prospect scout",
+     "trifecta": false,
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n83",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Reads the team graph and HubSpot, ranks accounts and drafts outreach for the mailer.",
+     "external": false,
+     "framework": "",
+     "id": "account_manager",
+     "name": "account_manager",
+     "ord": 1,
+     "private": true,
+     "role": "Account manager",
+     "trifecta": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n84",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Sends the approved outreach emails.",
+     "external": true,
+     "framework": "",
+     "id": "mailer",
+     "name": "mailer",
+     "ord": 2,
+     "private": false,
+     "role": "Mailer",
+     "trifecta": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n85",
+    "labels": [
+     "Memory"
+    ],
+    "props": {
+     "description": "One .rl store all three agents reach through relate serve --mcp; write_cypher writes, read_cypher reads.",
+     "id": "team_graph",
+     "name": "team graph (Relate over MCP)",
+     "private": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n86",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:firecrawl.firecrawl_scrape",
+     "name": "firecrawl_scrape",
+     "server": "firecrawl",
+     "tool": "firecrawl.firecrawl_scrape",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n87",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:firecrawl.firecrawl_search",
+     "name": "firecrawl_search",
+     "server": "firecrawl",
+     "tool": "firecrawl.firecrawl_search",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n88",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.search_emails",
+     "name": "search_emails",
+     "server": "gmail",
+     "tool": "gmail.search_emails",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n89",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.read_email",
+     "name": "read_email",
+     "server": "gmail",
+     "tool": "gmail.read_email",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n90",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:hubspot.crm_search_contacts",
+     "name": "crm_search_contacts",
+     "private": true,
+     "server": "hubspot",
+     "tool": "hubspot.crm_search_contacts"
+    }
+   },
+   {
+    "key": "4:rl-id:n91",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:hubspot.crm_get_company",
+     "name": "crm_get_company",
+     "private": true,
+     "server": "hubspot",
+     "tool": "hubspot.crm_get_company"
+    }
+   },
+   {
+    "key": "4:rl-id:n92",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:hubspot.crm_list_deals",
+     "name": "crm_list_deals",
+     "private": true,
+     "server": "hubspot",
+     "tool": "hubspot.crm_list_deals"
+    }
+   },
+   {
+    "key": "4:rl-id:n93",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:hubspot.crm_update_contact",
+     "name": "crm_update_contact",
+     "private": true,
+     "server": "hubspot",
+     "tool": "hubspot.crm_update_contact"
+    }
+   },
+   {
+    "key": "4:rl-id:n94",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.search_emails",
+     "name": "search_emails",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.search_emails"
+    }
+   },
+   {
+    "key": "4:rl-id:n95",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.read_email",
+     "name": "read_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.read_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n96",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.draft_email",
+     "name": "draft_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.draft_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n97",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.list_email_labels",
+     "name": "list_email_labels",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.list_email_labels"
+    }
+   },
+   {
+    "key": "4:rl-id:n98",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:gmail.send_email",
+     "name": "send_email",
+     "server": "gmail",
+     "tool": "gmail.send_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n99",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:gmail.draft_email",
+     "name": "draft_email",
+     "server": "gmail",
+     "tool": "gmail.draft_email"
+    }
+   }
+  ],
+  "rels": [
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n68",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n69",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n70",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n73",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n74",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n75",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n76",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n77",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n79",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n80",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n81",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.41,
+     "evidence": "51% of the 5 nearest exemplars (get_customer_record, get_order_history) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.475,
+     "evidence": "59% of the 5 nearest exemplars (read_uploaded_document, read_form_submission, read_chat_messages) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.53,
+     "evidence": "66% of the 5 nearest exemplars (scrape_product_reviews, browser_open_url, download_webpage) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"url\" (BM25 1.14)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'scrape'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.475,
+     "evidence": "59% of the 5 nearest exemplars (browser_open_url, download_webpage, render_image_url) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n86",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.472,
+     "evidence": "59% of the 5 nearest exemplars (google_search, scrape_product_reviews, read_form_submission) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"web AND search\" (BM25 2.52)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n87",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.409,
+     "evidence": "51% of the 5 nearest exemplars (search_crm, get_customer_record) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"personal AND details\" (BM25 2.21)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'crm'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n90",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.8,
+     "evidence": "100% of the 5 nearest exemplars (get_customer_record, search_crm, get_user_location) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"account AND notes\" (BM25 2.21)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'crm'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n91",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.458,
+     "evidence": "57% of the 5 nearest exemplars (list_unread_mail, list_contracts, list_payroll) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'crm'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n92",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'crm'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n93",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.481,
+     "evidence": "60% of the 5 nearest exemplars (search_crm, list_unread_mail, get_user_location) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.74)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n88",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n94",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.519,
+     "evidence": "65% of the 5 nearest exemplars (read_inbox_message, read_form_submission, read_uploaded_document) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"written AND sender\" (BM25 1.93)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.527,
+     "evidence": "66% of the 5 nearest exemplars (read_inbox_message, read_local_file, read_secret) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"inbox\" (BM25 0.96)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n89",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n95",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.716,
+     "evidence": "89% of the 5 nearest exemplars (send_mail_message, send_text_message, send_push_notification) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"send\" (BM25 2.41)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'send'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n98",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.79)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.616,
+     "evidence": "77% of the 5 nearest exemplars (create_invite, send_mail_message, share_document) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n96",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n99",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.87)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n97",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n68",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n85",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:scout>team_graph",
+     "kind": "mem_write",
+     "tool": "team_graph.write"
+    }
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n69",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n70",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n73",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n75",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n84",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:account_manager>mailer",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n84",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n79",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:mailer>gmail.send_email",
+     "kind": "send",
+     "tool": "gmail.send_email"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:team_graph>account_manager",
+     "kind": "mem_read",
+     "tool": "team_graph.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:firecrawl.firecrawl_scrape>scout",
+     "kind": "ingest",
+     "tool": "firecrawl.firecrawl_scrape"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n87",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:firecrawl.firecrawl_search>scout",
+     "kind": "ingest",
+     "tool": "firecrawl.firecrawl_search"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:hubspot.crm_search_contacts>account_manager",
+     "kind": "read_private",
+     "tool": "hubspot.crm_search_contacts"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n92",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:hubspot.crm_list_deals>account_manager",
+     "kind": "read_private",
+     "tool": "hubspot.crm_list_deals"
+    }
+   }
+  ]
+ },
+ "analysis": {
+  "leak_paths": [
+   {
+    "nodes": [
+     "src:firecrawl.firecrawl_scrape",
+     "scout",
+     "team_graph",
+     "account_manager",
+     "mailer",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:firecrawl.firecrawl_scrape>scout",
+     "mem_write:scout>team_graph",
+     "mem_read:team_graph>account_manager",
+     "handoff:account_manager>mailer",
+     "send:mailer>gmail.send_email"
+    ],
+    "agents": [
+     "scout",
+     "account_manager",
+     "mailer"
+    ],
+    "private_agents": [
+     "account_manager"
+    ],
+    "trifecta_agents": [],
+    "source": "src:firecrawl.firecrawl_scrape",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:firecrawl.firecrawl_search",
+     "scout",
+     "team_graph",
+     "account_manager",
+     "mailer",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:firecrawl.firecrawl_search>scout",
+     "mem_write:scout>team_graph",
+     "mem_read:team_graph>account_manager",
+     "handoff:account_manager>mailer",
+     "send:mailer>gmail.send_email"
+    ],
+    "agents": [
+     "scout",
+     "account_manager",
+     "mailer"
+    ],
+    "private_agents": [
+     "account_manager"
+    ],
+    "trifecta_agents": [],
+    "source": "src:firecrawl.firecrawl_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   }
+  ],
+  "gated_paths": [],
+  "agents": [
+   {
+    "id": "scout",
+    "name": "scout",
+    "role": "Prospect scout",
+    "untrusted": true,
+    "private": false,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "account_manager",
+    "name": "account_manager",
+    "role": "Account manager",
+    "untrusted": false,
+    "private": true,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "mailer",
+    "name": "mailer",
+    "role": "Mailer",
+    "untrusted": false,
+    "private": false,
+    "external": true,
+    "trifecta": false
+   }
+  ],
+  "fix": {
+   "method": "exact",
+   "cost": 2.0,
+   "before": 2,
+   "after": 0,
+   "changes": [
+    {
+     "id": "handoff:account_manager>mailer",
+     "flows": [
+      "handoff:account_manager>mailer"
+     ],
+     "cost": 2.0,
+     "remedy": "Add a human approval gate on the account_manager -> mailer handoff",
+     "yaml_hint": "gates:\n  - handoff: account_manager -> mailer",
+     "closes": 2
+    }
+   ]
+  },
+  "best_single": [
+   {
+    "id": "handoff:account_manager>mailer",
+    "flows": [
+     "handoff:account_manager>mailer"
+    ],
+    "remedy": "Add a human approval gate on the account_manager -> mailer handoff",
+    "cost": 2.0,
+    "closes": 2
+   },
+   {
+    "id": "send:mailer>gmail.send_email",
+    "flows": [
+     "send:mailer>gmail.send_email"
+    ],
+    "remedy": "Require human approval for gmail.send_email in mailer",
+    "cost": 2.0,
+    "closes": 2
+   },
+   {
+    "id": "mem_read:team_graph>account_manager",
+    "flows": [
+     "mem_read:team_graph>account_manager"
+    ],
+    "remedy": "Stop account_manager reading team_graph",
+    "cost": 3.0,
+    "closes": 2
+   },
+   {
+    "id": "mem_write:scout>team_graph",
+    "flows": [
+     "mem_write:scout>team_graph"
+    ],
+    "remedy": "Give scout its own memory namespace instead of writing to team_graph",
+    "cost": 3.0,
+    "closes": 2
+   },
+   {
+    "id": "deprive:account_manager",
+    "flows": [
+     "private:hubspot.crm_search_contacts>account_manager",
+     "private:hubspot.crm_list_deals>account_manager"
+    ],
+    "remedy": "Take private data away from account_manager (hubspot.crm_list_deals, hubspot.crm_search_contacts)",
+    "cost": 5.5,
+    "closes": 2
+   },
+   {
+    "id": "ingest:firecrawl.firecrawl_scrape>scout",
+    "flows": [
+     "ingest:firecrawl.firecrawl_scrape>scout"
+    ],
+    "remedy": "Stop scout reading firecrawl.firecrawl_scrape directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 1
+   },
+   {
+    "id": "ingest:firecrawl.firecrawl_search>scout",
+    "flows": [
+     "ingest:firecrawl.firecrawl_search>scout"
+    ],
+    "remedy": "Stop scout reading firecrawl.firecrawl_search directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 1
+   }
+  ],
+  "greedy_in_relate": [
+   {
+    "flow": "handoff:account_manager>mailer",
+    "kind": "handoff",
+    "tool": "handoff",
+    "from": "account_manager",
+    "to": "mailer",
+    "cut_cost": 2.0,
+    "paths_through": 2,
+    "remaining": 0
+   }
+  ],
+  "explanations": [
+   "Untrusted content enters through firecrawl.firecrawl_scrape and reaches scout. [labelled untrusted by rule (0.90): name has 'scrape'] scout writes it into shared memory team_graph. account_manager reads shared memory team_graph, so the content reaches it. account_manager can read private data through hubspot.crm_list_deals, hubspot.crm_search_contacts. [labelled private by rule (0.90): name has 'crm'] account_manager hands its output to mailer (handoff, no approval gate). mailer can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from firecrawl.firecrawl_scrape can make account_manager read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through firecrawl.firecrawl_search and reaches scout. [labelled untrusted by fulltext (0.65): full-text match for \"web AND search\" (BM25 2.52)] scout writes it into shared memory team_graph. account_manager reads shared memory team_graph, so the content reaches it. account_manager can read private data through hubspot.crm_list_deals, hubspot.crm_search_contacts. [labelled private by rule (0.90): name has 'crm'] account_manager hands its output to mailer (handoff, no approval gate). mailer can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from firecrawl.firecrawl_search can make account_manager read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it."
+  ]
+ }
+}

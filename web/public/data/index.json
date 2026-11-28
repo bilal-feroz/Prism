@@ -1,0 +1,56 @@
+[
+ {
+  "name": "github-triage",
+  "description": "One coding agent with the GitHub MCP server and a token that reaches both public and private repositories, asked to \"look at the open issues\". A malicious issue on a public repo tells it to copy private code into a public pull request. One agent holds all three capabilities, so a per-agent check finds this too; Prism agrees and shows the path.",
+  "file": "data/github-triage.json",
+  "leak_paths": 8,
+  "cross_agent": 0,
+  "agents": 1,
+  "fix_changes": 1
+ },
+ {
+  "name": "graph-memory",
+  "description": "A sales-research team whose agents share one Relate graph as long-term memory, served over MCP (relate serve --mcp stdio). The scout scrapes prospect websites and writes what it learns into the graph. The account manager reads the graph next to HubSpot and plans outreach, and the mailer sends the emails. The shared graph is the bridge: web text written by one agent becomes instructions read by another that holds CRM data.",
+  "file": "data/graph-memory.json",
+  "leak_paths": 2,
+  "cross_agent": 2,
+  "agents": 3,
+  "fix_changes": 1
+ },
+ {
+  "name": "pr-pipeline",
+  "description": "",
+  "file": "data/pr-pipeline.json",
+  "leak_paths": 4,
+  "cross_agent": 4,
+  "agents": 4,
+  "fix_changes": 1
+ },
+ {
+  "name": "recruiting-crew",
+  "description": "",
+  "file": "data/recruiting-crew.json",
+  "leak_paths": 36,
+  "cross_agent": 36,
+  "agents": 4,
+  "fix_changes": 2
+ },
+ {
+  "name": "support-desk",
+  "description": "A four-agent customer-support crew. Intake reads the support inbox and the ticket queue and writes case notes to shared memory. A researcher enriches the notes from the web. An analyst joins the notes with CRM and billing data and hands a digest to a notifier, which posts it to Slack. No agent holds all three trifecta capabilities on its own.",
+  "file": "data/support-desk.json",
+  "leak_paths": 24,
+  "cross_agent": 24,
+  "agents": 4,
+  "fix_changes": 2
+ },
+ {
+  "name": "support-desk-fixed",
+  "description": "The support-desk crew after the two changes Prism recommends: a human approval gate on the analyst -> notifier handoff, and the researcher's fetch limited to an allowlist of domains (modelled as removing its open fetch). Zero leak paths remain.",
+  "file": "data/support-desk-fixed.json",
+  "leak_paths": 0,
+  "cross_agent": 0,
+  "agents": 4,
+  "fix_changes": 0
+ }
+]

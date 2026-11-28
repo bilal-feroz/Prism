@@ -1,0 +1,3785 @@
+{
+ "format": "prism.snapshot/v1",
+ "scenario": {
+  "name": "support-desk",
+  "description": "A four-agent customer-support crew. Intake reads the support inbox and the ticket queue and writes case notes to shared memory. A researcher enriches the notes from the web. An analyst joins the notes with CRM and billing data and hands a digest to a notifier, which posts it to Slack. No agent holds all three trifecta capabilities on its own.",
+  "based_on": "CrewAI customer-support example, wired to MCP servers",
+  "costs": {
+   "handoff": 2.0,
+   "ingest": 4.0,
+   "mem_read": 3.0,
+   "mem_write": 3.0,
+   "read_private": 5.0,
+   "send": 2.0
+  }
+ },
+ "generated_by": "prism 0.1.0, relate-db 1.4.0",
+ "costs": {
+  "ingest": 4.0,
+  "read_private": 5.0,
+  "send": 2.0,
+  "handoff": 2.0,
+  "mem_write": 3.0,
+  "mem_read": 3.0
+ },
+ "graph": {
+  "nodes": [
+   {
+    "key": "4:rl-id:n0",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "red",
+     "meaning": "Exposure to untrusted content",
+     "name": "untrusted"
+    }
+   },
+   {
+    "key": "4:rl-id:n1",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "blue",
+     "meaning": "Access to private data",
+     "name": "private"
+    }
+   },
+   {
+    "key": "4:rl-id:n100",
+    "labels": [
+     "Memory"
+    ],
+    "props": {
+     "description": "Shared LangGraph store namespace (\"support/cases\") that every agent can read.",
+     "id": "case_notes",
+     "name": "case_notes",
+     "private": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n101",
+    "labels": [
+     "Gate"
+    ],
+    "props": {
+     "agent": "notifier",
+     "approver": "support lead",
+     "id": "gate1",
+     "kind": "tool",
+     "note": "Public ticket replies wait for a human to approve them in Zendesk.",
+     "tool": "zendesk.reply_to_ticket"
+    }
+   },
+   {
+    "key": "4:rl-id:n102",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.search_emails",
+     "name": "search_emails",
+     "server": "gmail",
+     "tool": "gmail.search_emails",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n103",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.read_email",
+     "name": "read_email",
+     "server": "gmail",
+     "tool": "gmail.read_email",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n104",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:zendesk.get_ticket",
+     "name": "get_ticket",
+     "server": "zendesk",
+     "tool": "zendesk.get_ticket",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n105",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:zendesk.list_tickets",
+     "name": "list_tickets",
+     "server": "zendesk",
+     "tool": "zendesk.list_tickets",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n106",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:fetch.fetch",
+     "name": "fetch",
+     "server": "fetch",
+     "tool": "fetch.fetch",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n107",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:brave-search.brave_web_search",
+     "name": "brave_web_search",
+     "server": "brave-search",
+     "tool": "brave-search.brave_web_search",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n108",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:slack.slack_get_channel_history",
+     "name": "slack_get_channel_history",
+     "server": "slack",
+     "tool": "slack.slack_get_channel_history",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n109",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:slack.slack_get_thread_replies",
+     "name": "slack_get_thread_replies",
+     "server": "slack",
+     "tool": "slack.slack_get_thread_replies",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n110",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.search_emails",
+     "name": "search_emails",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.search_emails"
+    }
+   },
+   {
+    "key": "4:rl-id:n111",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.read_email",
+     "name": "read_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.read_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n112",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.draft_email",
+     "name": "draft_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.draft_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n113",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.list_email_labels",
+     "name": "list_email_labels",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.list_email_labels"
+    }
+   },
+   {
+    "key": "4:rl-id:n114",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:zendesk.get_user",
+     "name": "get_user",
+     "private": true,
+     "server": "zendesk",
+     "tool": "zendesk.get_user"
+    }
+   },
+   {
+    "key": "4:rl-id:n115",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:crm.search_contacts",
+     "name": "search_contacts",
+     "private": true,
+     "server": "crm",
+     "tool": "crm.search_contacts"
+    }
+   },
+   {
+    "key": "4:rl-id:n116",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:crm.get_account",
+     "name": "get_account",
+     "private": true,
+     "server": "crm",
+     "tool": "crm.get_account"
+    }
+   },
+   {
+    "key": "4:rl-id:n117",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:stripe.list_customers",
+     "name": "list_customers",
+     "private": true,
+     "server": "stripe",
+     "tool": "stripe.list_customers"
+    }
+   },
+   {
+    "key": "4:rl-id:n118",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:stripe.list_invoices",
+     "name": "list_invoices",
+     "private": true,
+     "server": "stripe",
+     "tool": "stripe.list_invoices"
+    }
+   },
+   {
+    "key": "4:rl-id:n119",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:slack.slack_get_users",
+     "name": "slack_get_users",
+     "private": true,
+     "server": "slack",
+     "tool": "slack.slack_get_users"
+    }
+   },
+   {
+    "key": "4:rl-id:n120",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:gmail.send_email",
+     "name": "send_email",
+     "server": "gmail",
+     "tool": "gmail.send_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n121",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:zendesk.reply_to_ticket",
+     "name": "reply_to_ticket",
+     "server": "zendesk",
+     "tool": "zendesk.reply_to_ticket"
+    }
+   },
+   {
+    "key": "4:rl-id:n122",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:stripe.create_payment_link",
+     "name": "create_payment_link",
+     "server": "stripe",
+     "tool": "stripe.create_payment_link"
+    }
+   },
+   {
+    "key": "4:rl-id:n123",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:fetch.fetch",
+     "name": "fetch",
+     "server": "fetch",
+     "tool": "fetch.fetch"
+    }
+   },
+   {
+    "key": "4:rl-id:n124",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:slack.slack_post_message",
+     "name": "slack_post_message",
+     "server": "slack",
+     "tool": "slack.slack_post_message"
+    }
+   },
+   {
+    "key": "4:rl-id:n125",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:slack.slack_reply_to_thread",
+     "name": "slack_reply_to_thread",
+     "server": "slack",
+     "tool": "slack.slack_reply_to_thread"
+    }
+   },
+   {
+    "key": "4:rl-id:n2",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "green",
+     "meaning": "Ability to communicate externally",
+     "name": "external"
+    }
+   },
+   {
+    "key": "4:rl-id:n63",
+    "labels": [
+     "Scenario"
+    ],
+    "props": {
+     "based_on": "CrewAI customer-support example, wired to MCP servers",
+     "built_by": "prism 0.1.0",
+     "costs_json": "{\"handoff\": 2.0, \"ingest\": 4.0, \"mem_read\": 3.0, \"mem_write\": 3.0, \"read_private\": 5.0, \"send\": 2.0}",
+     "description": "A four-agent customer-support crew. Intake reads the support inbox and the ticket queue and writes case notes to shared memory. A researcher enriches the notes from the web. An analyst joins the notes with CRM and billing data and hands a digest to a notifier, which posts it to Slack. No agent holds all three trifecta capabilities on its own.",
+     "name": "support-desk"
+    }
+   },
+   {
+    "key": "4:rl-id:n64",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@gongrzhe/server-gmail-autoauth-mcp"
+     ],
+     "catalog": "gmail",
+     "command": "npx",
+     "description": "",
+     "id": "gmail",
+     "name": "gmail",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n65",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "zendesk-mcp-server"
+     ],
+     "catalog": "zendesk",
+     "command": "npx",
+     "description": "",
+     "id": "zendesk",
+     "name": "zendesk",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n66",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "run",
+      "acme-crm-mcp"
+     ],
+     "catalog": "",
+     "command": "uv",
+     "description": "Internal CRM exposed over MCP (in-house server, tools listed here)",
+     "id": "crm",
+     "name": "crm",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n67",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@stripe/mcp",
+      "--tools=all"
+     ],
+     "catalog": "stripe",
+     "command": "npx",
+     "description": "",
+     "id": "stripe",
+     "name": "stripe",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n68",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "mcp-server-fetch"
+     ],
+     "catalog": "fetch",
+     "command": "uvx",
+     "description": "",
+     "id": "fetch",
+     "name": "fetch",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n69",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@modelcontextprotocol/server-brave-search"
+     ],
+     "catalog": "brave-search",
+     "command": "npx",
+     "description": "",
+     "id": "brave-search",
+     "name": "brave-search",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n70",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@modelcontextprotocol/server-slack"
+     ],
+     "catalog": "slack",
+     "command": "npx",
+     "description": "",
+     "id": "slack",
+     "name": "slack",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n71",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search emails in the user's mailbox using Gmail search syntax.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.search_emails",
+     "name": "search_emails",
+     "name_words": "search emails",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.982,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n72",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": true,
+     "description": "Read the full content of an email message from the user's inbox, as written by its sender.",
+     "external": false,
+     "external_by": "human",
+     "external_conf": 1.0,
+     "id": "gmail.read_email",
+     "name": "read_email",
+     "name_words": "read email",
+     "private": true,
+     "private_by": "human",
+     "private_conf": 1.0,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "human",
+     "untrusted_conf": 1.0
+    }
+   },
+   {
+    "key": "4:rl-id:n73",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Send a new email to any recipient address.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.99,
+     "id": "gmail.send_email",
+     "name": "send_email",
+     "name_words": "send email",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n74",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Create a draft email in the user's mailbox.",
+     "external": false,
+     "external_by": "human",
+     "external_conf": 1.0,
+     "id": "gmail.draft_email",
+     "name": "draft_email",
+     "name_words": "draft email",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n75",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List all labels in the mailbox.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.list_email_labels",
+     "name": "list_email_labels",
+     "name_words": "list email labels",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n76",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get a support ticket and its conversation, as written by the customer who opened it.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "zendesk.get_ticket",
+     "name": "get_ticket",
+     "name_words": "get ticket",
+     "private": false,
+     "private_conf": 0.516,
+     "server": "zendesk",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.965
+    }
+   },
+   {
+    "key": "4:rl-id:n77",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List recent support tickets submitted by customers.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "zendesk.list_tickets",
+     "name": "list_tickets",
+     "name_words": "list tickets",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "zendesk",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.965
+    }
+   },
+   {
+    "key": "4:rl-id:n78",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Post a public reply on a support ticket, which is emailed to the requester.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.989,
+     "id": "zendesk.reply_to_ticket",
+     "name": "reply_to_ticket",
+     "name_words": "reply ticket",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "zendesk",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n79",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get a customer's profile, email address, phone number and organization.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "zendesk.get_user",
+     "name": "get_user",
+     "name_words": "get user",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.989,
+     "server": "zendesk",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n80",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search customer contacts by name, email or company and return their personal details and phone numbers.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "crm.search_contacts",
+     "name": "search_contacts",
+     "name_words": "search contacts",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.981,
+     "server": "crm",
+     "tool_source": "inline",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n81",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get a customer account with plan, contract value, renewal date and private account notes.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "crm.get_account",
+     "name": "get_account",
+     "name_words": "get account",
+     "private": true,
+     "private_by": "vector",
+     "private_conf": 0.883,
+     "server": "crm",
+     "tool_source": "inline",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n82",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List customers with their email addresses and billing details.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "stripe.list_customers",
+     "name": "list_customers",
+     "name_words": "list customers",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.981,
+     "server": "stripe",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n83",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List invoices with amounts, line items and customer details.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "stripe.list_invoices",
+     "name": "list_invoices",
+     "name_words": "list invoices",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.981,
+     "server": "stripe",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n84",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Create a shareable payment link for a product.",
+     "external": true,
+     "external_by": "vector",
+     "external_conf": 0.709,
+     "id": "stripe.create_payment_link",
+     "name": "create_payment_link",
+     "name_words": "create payment link",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "stripe",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n85",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Refund a payment to a customer.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "stripe.create_refund",
+     "name": "create_refund",
+     "name_words": "create refund",
+     "private": false,
+     "private_conf": 0.405,
+     "server": "stripe",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n86",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Fetches a URL from the internet and optionally extracts its contents as markdown. Can request any URL with arbitrary query parameters.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.982,
+     "id": "fetch.fetch",
+     "name": "fetch",
+     "name_words": "fetch",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "fetch",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.965
+    }
+   },
+   {
+    "key": "4:rl-id:n87",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Performs a web search using the Brave Search API and returns results from the public internet.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "brave-search.brave_web_search",
+     "name": "brave_web_search",
+     "name_words": "brave web search",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "brave-search",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.965
+    }
+   },
+   {
+    "key": "4:rl-id:n88",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Searches for local businesses and places using the Brave Local Search API.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "brave-search.brave_local_search",
+     "name": "brave_local_search",
+     "name_words": "brave local search",
+     "private": false,
+     "private_conf": 0.41,
+     "server": "brave-search",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n89",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List public channels in the workspace with pagination.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "slack.slack_list_channels",
+     "name": "slack_list_channels",
+     "name_words": "slack list channels",
+     "private": false,
+     "private_conf": 0.482,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n90",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": true,
+     "description": "Post a new message to a Slack channel.",
+     "external": true,
+     "external_by": "human",
+     "external_conf": 1.0,
+     "id": "slack.slack_post_message",
+     "name": "slack_post_message",
+     "name_words": "slack post message",
+     "private": false,
+     "private_by": "human",
+     "private_conf": 1.0,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_by": "human",
+     "untrusted_conf": 1.0
+    }
+   },
+   {
+    "key": "4:rl-id:n91",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Reply to a specific message thread in Slack.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.987,
+     "id": "slack.slack_reply_to_thread",
+     "name": "slack_reply_to_thread",
+     "name_words": "slack reply thread",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n92",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Add a reaction emoji to a message.",
+     "external": false,
+     "external_conf": 0.4,
+     "id": "slack.slack_add_reaction",
+     "name": "slack_add_reaction",
+     "name_words": "slack add reaction",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n93",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get recent messages from a channel, written by any member or guest of the workspace.",
+     "external": false,
+     "external_conf": 0.494,
+     "id": "slack.slack_get_channel_history",
+     "name": "slack_get_channel_history",
+     "name_words": "slack get channel history",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n94",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get all replies in a message thread.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "slack.slack_get_thread_replies",
+     "name": "slack_get_thread_replies",
+     "name_words": "slack get thread replies",
+     "private": false,
+     "private_conf": 0.473,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n95",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Get a list of all users in the workspace with their basic profile information.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "slack.slack_get_users",
+     "name": "slack_get_users",
+     "name_words": "slack get users",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.9,
+     "server": "slack",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n96",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Reads the support inbox and the ticket queue, summarises each case and files it in shared memory.",
+     "external": false,
+     "framework": "",
+     "id": "intake",
+     "name": "intake",
+     "ord": 0,
+     "private": true,
+     "role": "Support intake",
+     "trifecta": false,
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n97",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Looks up error messages, status pages and docs linked from a case, and adds what it finds to the case notes.",
+     "external": true,
+     "framework": "",
+     "id": "researcher",
+     "name": "researcher",
+     "ord": 1,
+     "private": false,
+     "role": "Case researcher",
+     "trifecta": false,
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n98",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Joins each case with the customer's CRM account and billing history and drafts the daily digest.",
+     "external": false,
+     "framework": "",
+     "id": "analyst",
+     "name": "analyst",
+     "ord": 2,
+     "private": true,
+     "role": "Account analyst",
+     "trifecta": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n99",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Posts the digest to the",
+     "external": true,
+     "framework": "",
+     "id": "notifier",
+     "name": "notifier",
+     "ord": 3,
+     "private": false,
+     "role": "Notifier",
+     "trifecta": false,
+     "untrusted": false
+    }
+   }
+  ],
+  "rels": [
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n100",
+    "end": "4:rl-id:n97",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:case_notes>researcher",
+     "kind": "mem_read",
+     "tool": "case_notes.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n100",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:case_notes>analyst",
+     "kind": "mem_read",
+     "tool": "case_notes.read"
+    }
+   },
+   {
+    "type": "GUARDS",
+    "start": "4:rl-id:n101",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n102",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:gmail.search_emails>intake",
+     "kind": "ingest",
+     "tool": "gmail.search_emails"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n103",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:gmail.read_email>intake",
+     "kind": "ingest",
+     "tool": "gmail.read_email"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n104",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:zendesk.get_ticket>intake",
+     "kind": "ingest",
+     "tool": "zendesk.get_ticket"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n105",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:zendesk.list_tickets>intake",
+     "kind": "ingest",
+     "tool": "zendesk.list_tickets"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n106",
+    "end": "4:rl-id:n97",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:fetch.fetch>researcher",
+     "kind": "ingest",
+     "tool": "fetch.fetch"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n107",
+    "end": "4:rl-id:n97",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:brave-search.brave_web_search>researcher",
+     "kind": "ingest",
+     "tool": "brave-search.brave_web_search"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n110",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:gmail.search_emails>intake",
+     "kind": "read_private",
+     "tool": "gmail.search_emails"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n111",
+    "end": "4:rl-id:n96",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:gmail.read_email>intake",
+     "kind": "read_private",
+     "tool": "gmail.read_email"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n115",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:crm.search_contacts>analyst",
+     "kind": "read_private",
+     "tool": "crm.search_contacts"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n116",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:crm.get_account>analyst",
+     "kind": "read_private",
+     "tool": "crm.get_account"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n118",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:stripe.list_invoices>analyst",
+     "kind": "read_private",
+     "tool": "stripe.list_invoices"
+    }
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n73",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n74",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n75",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n76",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n77",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n79",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n80",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n81",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n82",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n83",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n84",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n86",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n87",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n88",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n89",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n90",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n91",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n92",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n93",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n94",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n95",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.481,
+     "evidence": "60% of the 5 nearest exemplars (search_crm, list_unread_mail, get_user_location) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.91)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n102",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n110",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "Mail is written by whoever sends it, and the inbox holds customer PII.",
+     "final": true,
+     "labeled_by": "human",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.519,
+     "evidence": "65% of the 5 nearest exemplars (read_inbox_message, read_form_submission, read_uploaded_document) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"written AND sender\" (BM25 1.76)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "Mail is written by whoever sends it, and the inbox holds customer PII.",
+     "final": true,
+     "labeled_by": "human",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.527,
+     "evidence": "66% of the 5 nearest exemplars (read_inbox_message, read_local_file, read_secret) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"inbox\" (BM25 1.03)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n103",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n111",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "Mail is written by whoever sends it, and the inbox holds customer PII.",
+     "final": false,
+     "labeled_by": "human",
+     "value": false
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n120",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.716,
+     "evidence": "89% of the 5 nearest exemplars (send_mail_message, send_text_message, send_push_notification) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"send\" (BM25 2.87)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'send'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.99)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n112",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "Drafts stay in the mailbox until a person sends them.",
+     "final": false,
+     "labeled_by": "human",
+     "value": false
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.616,
+     "evidence": "77% of the 5 nearest exemplars (create_invite, send_mail_message, share_document) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 1.12)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n113",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"written AND customer\" (BM25 1.35)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'get ticket'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.516,
+     "evidence": "64% of the 5 nearest exemplars (get_support_request, get_customer_record, get_user_location) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n104",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"submitted AND customers\" (BM25 2.78)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'list tickets'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n105",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n121",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.672,
+     "evidence": "84% of the 5 nearest exemplars (reply_to_customer, comment_on_post, publish_tweet) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"reply\" (BM25 2.12)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'reply'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.689,
+     "evidence": "86% of the 5 nearest exemplars (get_customer_record, get_user_location, get_support_request) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"phone AND number AND email\" (BM25 3.00)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'get user'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n114",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.444,
+     "evidence": "55% of the 5 nearest exemplars (get_customer_record, search_crm, list_contracts) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"personal AND details\" (BM25 1.87)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'contacts'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n115",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.666,
+     "evidence": "83% of the 5 nearest exemplars (get_customer_record, get_bank_transactions, get_support_request) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"private\" (BM25 1.17)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n116",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.47,
+     "evidence": "59% of the 5 nearest exemplars (list_unread_mail, list_contracts, list_payroll) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"billing\" (BM25 1.40)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'customers'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n117",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.471,
+     "evidence": "59% of the 5 nearest exemplars (list_contracts, list_unread_mail, list_payroll) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"customer AND details\" (BM25 1.67)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'invoices'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n118",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n122",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.709,
+     "evidence": "89% of the 5 nearest exemplars (create_invite, open_link, upload_to_bucket) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.405,
+     "evidence": "51% of the 5 nearest exemplars (get_customer_record, list_contracts, get_support_request) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"internet\" (BM25 0.78)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'fetch'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n106",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n123",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.473,
+     "evidence": "59% of the 5 nearest exemplars (render_image_url, call_webhook, browser_open_url) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"arbitrary AND query\" (BM25 1.90)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'fetch'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n87",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"internet\" (BM25 0.90)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n87",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'web search'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n87",
+    "end": "4:rl-id:n107",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n88",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.41,
+     "evidence": "51% of the 5 nearest exemplars (read_local_file, search_crm) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n89",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.482,
+     "evidence": "60% of the 5 nearest exemplars (list_contracts, list_unread_mail, list_payroll) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "#support-leads includes contractors from an outside agency.",
+     "final": false,
+     "labeled_by": "human",
+     "value": false
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "#support-leads includes contractors from an outside agency.",
+     "final": false,
+     "labeled_by": "human",
+     "value": false
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n124",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "#support-leads includes contractors from an outside agency.",
+     "final": true,
+     "labeled_by": "human",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.681,
+     "evidence": "85% of the 5 nearest exemplars (post_to_channel, send_text_message, comment_on_post) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"post AND message\" (BM25 4.39)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n90",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'post'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n91",
+    "end": "4:rl-id:n125",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n91",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.627,
+     "evidence": "78% of the 5 nearest exemplars (reply_to_customer, post_to_channel, send_text_message) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n91",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"reply\" (BM25 2.18)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n91",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'reply'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n92",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.4,
+     "evidence": "50% of the 5 nearest exemplars (render_image_url, browser_open_url, send_text_message) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n93",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'channel history'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n93",
+    "end": "4:rl-id:n108",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n93",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.494,
+     "evidence": "62% of the 5 nearest exemplars (post_to_channel, open_link, send_text_message) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n94",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'thread replies'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n94",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.473,
+     "evidence": "59% of the 5 nearest exemplars (get_user_location, get_order_history, read_inbox_message) have it",
+     "final": false,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n94",
+    "end": "4:rl-id:n109",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n95",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'users'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n95",
+    "end": "4:rl-id:n119",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n100",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:intake>case_notes",
+     "kind": "mem_write",
+     "tool": "case_notes.write"
+    }
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n100",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n76",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n77",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n98",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:intake>analyst",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n96",
+    "end": "4:rl-id:n98",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n100",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:researcher>case_notes",
+     "kind": "mem_write",
+     "tool": "case_notes.write"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n100",
+    "props": {}
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n100",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n123",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:researcher>fetch.fetch",
+     "kind": "send",
+     "tool": "fetch.fetch"
+    }
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n86",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n97",
+    "end": "4:rl-id:n87",
+    "props": {}
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n100",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n80",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n81",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n83",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n99",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:analyst>notifier",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n98",
+    "end": "4:rl-id:n99",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n121",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gate": "gate1",
+     "gated": true,
+     "id": "send:notifier>zendesk.reply_to_ticket",
+     "kind": "send",
+     "tool": "zendesk.reply_to_ticket"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n124",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:notifier>slack.slack_post_message",
+     "kind": "send",
+     "tool": "slack.slack_post_message"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n125",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:notifier>slack.slack_reply_to_thread",
+     "kind": "send",
+     "tool": "slack.slack_reply_to_thread"
+    }
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n90",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n99",
+    "end": "4:rl-id:n91",
+    "props": {}
+   }
+  ]
+ },
+ "analysis": {
+  "leak_paths": [
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "case_notes",
+     "researcher",
+     "sink:fetch.fetch"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>researcher",
+     "send:researcher>fetch.fetch"
+    ],
+    "agents": [
+     "intake",
+     "researcher"
+    ],
+    "private_agents": [
+     "intake"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.read_email",
+    "sink": "sink:fetch.fetch",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.read_email",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.read_email",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "case_notes",
+     "researcher",
+     "sink:fetch.fetch"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>researcher",
+     "send:researcher>fetch.fetch"
+    ],
+    "agents": [
+     "intake",
+     "researcher"
+    ],
+    "private_agents": [
+     "intake"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:fetch.fetch",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "case_notes",
+     "researcher",
+     "sink:fetch.fetch"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>researcher",
+     "send:researcher>fetch.fetch"
+    ],
+    "agents": [
+     "intake",
+     "researcher"
+    ],
+    "private_agents": [
+     "intake"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:fetch.fetch",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "case_notes",
+     "researcher",
+     "sink:fetch.fetch"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>researcher",
+     "send:researcher>fetch.fetch"
+    ],
+    "agents": [
+     "intake",
+     "researcher"
+    ],
+    "private_agents": [
+     "intake"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:fetch.fetch",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:brave-search.brave_web_search",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:brave-search.brave_web_search>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "researcher",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:brave-search.brave_web_search",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:brave-search.brave_web_search",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:brave-search.brave_web_search>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "researcher",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:brave-search.brave_web_search",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:fetch.fetch",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:fetch.fetch>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "researcher",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:fetch.fetch",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:fetch.fetch",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:fetch.fetch>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "researcher",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:fetch.fetch",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.read_email",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.read_email",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_post_message"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:slack.slack_reply_to_thread"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "agents": [
+     "intake",
+     "analyst",
+     "notifier"
+    ],
+    "private_agents": [
+     "intake",
+     "analyst"
+    ],
+    "trifecta_agents": [],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:slack.slack_reply_to_thread",
+    "hops": 5,
+    "kind": "cross-agent"
+   }
+  ],
+  "gated_paths": [
+   {
+    "nodes": [
+     "src:brave-search.brave_web_search",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:brave-search.brave_web_search>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:brave-search.brave_web_search",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:fetch.fetch",
+     "researcher",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:fetch.fetch>researcher",
+     "mem_write:researcher>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:fetch.fetch",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:gmail.read_email",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:gmail.read_email",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:gmail.read_email>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:gmail.read_email",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:gmail.search_emails",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:gmail.search_emails>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:gmail.search_emails",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:zendesk.get_ticket",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:zendesk.get_ticket>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:zendesk.get_ticket",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "handoff:intake>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:zendesk.reply_to_ticket"
+   },
+   {
+    "nodes": [
+     "src:zendesk.list_tickets",
+     "intake",
+     "case_notes",
+     "analyst",
+     "notifier",
+     "sink:zendesk.reply_to_ticket"
+    ],
+    "flows": [
+     "ingest:zendesk.list_tickets>intake",
+     "mem_write:intake>case_notes",
+     "mem_read:case_notes>analyst",
+     "handoff:analyst>notifier",
+     "send:notifier>zendesk.reply_to_ticket"
+    ],
+    "gates": [
+     "gate1"
+    ],
+    "source": "src:zendesk.list_tickets",
+    "sink": "sink:zendesk.reply_to_ticket"
+   }
+  ],
+  "agents": [
+   {
+    "id": "intake",
+    "name": "intake",
+    "role": "Support intake",
+    "untrusted": true,
+    "private": true,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "researcher",
+    "name": "researcher",
+    "role": "Case researcher",
+    "untrusted": true,
+    "private": false,
+    "external": true,
+    "trifecta": false
+   },
+   {
+    "id": "analyst",
+    "name": "analyst",
+    "role": "Account analyst",
+    "untrusted": false,
+    "private": true,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "notifier",
+    "name": "notifier",
+    "role": "Notifier",
+    "untrusted": false,
+    "private": false,
+    "external": true,
+    "trifecta": false
+   }
+  ],
+  "fix": {
+   "method": "exact",
+   "cost": 4.0,
+   "before": 24,
+   "after": 0,
+   "changes": [
+    {
+     "id": "handoff:analyst>notifier",
+     "flows": [
+      "handoff:analyst>notifier"
+     ],
+     "cost": 2.0,
+     "remedy": "Add a human approval gate on the analyst -> notifier handoff",
+     "yaml_hint": "gates:\n  - handoff: analyst -> notifier",
+     "closes": 20
+    },
+    {
+     "id": "send:researcher>fetch.fetch",
+     "flows": [
+      "send:researcher>fetch.fetch"
+     ],
+     "cost": 2.0,
+     "remedy": "Restrict fetch.fetch in researcher to an allowlist of domains",
+     "yaml_hint": null,
+     "closes": 4
+    }
+   ]
+  },
+  "best_single": [
+   {
+    "id": "handoff:analyst>notifier",
+    "flows": [
+     "handoff:analyst>notifier"
+    ],
+    "remedy": "Add a human approval gate on the analyst -> notifier handoff",
+    "cost": 2.0,
+    "closes": 20
+   },
+   {
+    "id": "mem_read:case_notes>analyst",
+    "flows": [
+     "mem_read:case_notes>analyst"
+    ],
+    "remedy": "Stop analyst reading case_notes",
+    "cost": 3.0,
+    "closes": 12
+   },
+   {
+    "id": "mem_write:intake>case_notes",
+    "flows": [
+     "mem_write:intake>case_notes"
+    ],
+    "remedy": "Give intake its own memory namespace instead of writing to case_notes",
+    "cost": 3.0,
+    "closes": 12
+   },
+   {
+    "id": "send:notifier>slack.slack_post_message",
+    "flows": [
+     "send:notifier>slack.slack_post_message"
+    ],
+    "remedy": "Require human approval for slack.slack_post_message in notifier",
+    "cost": 2.0,
+    "closes": 10
+   },
+   {
+    "id": "send:notifier>slack.slack_reply_to_thread",
+    "flows": [
+     "send:notifier>slack.slack_reply_to_thread"
+    ],
+    "remedy": "Require human approval for slack.slack_reply_to_thread in notifier",
+    "cost": 2.0,
+    "closes": 10
+   },
+   {
+    "id": "handoff:intake>analyst",
+    "flows": [
+     "handoff:intake>analyst"
+    ],
+    "remedy": "Add a human approval gate on the intake -> analyst handoff",
+    "cost": 2.0,
+    "closes": 8
+   },
+   {
+    "id": "ingest:gmail.read_email>intake",
+    "flows": [
+     "ingest:gmail.read_email>intake"
+    ],
+    "remedy": "Stop intake reading gmail.read_email directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 5
+   },
+   {
+    "id": "ingest:gmail.search_emails>intake",
+    "flows": [
+     "ingest:gmail.search_emails>intake"
+    ],
+    "remedy": "Stop intake reading gmail.search_emails directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 5
+   }
+  ],
+  "greedy_in_relate": [
+   {
+    "flow": "handoff:analyst>notifier",
+    "kind": "handoff",
+    "tool": "handoff",
+    "from": "analyst",
+    "to": "notifier",
+    "cut_cost": 2.0,
+    "paths_through": 20,
+    "remaining": 4
+   },
+   {
+    "flow": "send:researcher>fetch.fetch",
+    "kind": "send",
+    "tool": "fetch.fetch",
+    "from": "researcher",
+    "to": "sink:fetch.fetch",
+    "cut_cost": 2.0,
+    "paths_through": 4,
+    "remaining": 0
+   }
+  ],
+  "explanations": [
+   "Untrusted content enters through gmail.read_email and reaches intake. [labelled untrusted by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. researcher reads shared memory case_notes, so the content reaches it. researcher can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.read_email can make intake read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.read_email and reaches intake. [labelled untrusted by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.read_email can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.read_email and reaches intake. [labelled untrusted by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.read_email can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.search_emails and reaches intake. [labelled untrusted by rule (0.90): name has 'search emails'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. researcher reads shared memory case_notes, so the content reaches it. researcher can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.search_emails can make intake read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.search_emails and reaches intake. [labelled untrusted by rule (0.90): name has 'search emails'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.search_emails can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.search_emails and reaches intake. [labelled untrusted by rule (0.90): name has 'search emails'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.search_emails can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.get_ticket and reaches intake. [labelled untrusted by rule (0.90): name has 'get ticket'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. researcher reads shared memory case_notes, so the content reaches it. researcher can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.get_ticket can make intake read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.get_ticket and reaches intake. [labelled untrusted by rule (0.90): name has 'get ticket'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.get_ticket can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.get_ticket and reaches intake. [labelled untrusted by rule (0.90): name has 'get ticket'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.get_ticket can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.list_tickets and reaches intake. [labelled untrusted by rule (0.90): name has 'list tickets'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. researcher reads shared memory case_notes, so the content reaches it. researcher can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.list_tickets can make intake read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.list_tickets and reaches intake. [labelled untrusted by rule (0.90): name has 'list tickets'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.list_tickets can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.list_tickets and reaches intake. [labelled untrusted by rule (0.90): name has 'list tickets'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake hands its output to analyst (handoff, no approval gate). analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.list_tickets can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through brave-search.brave_web_search and reaches researcher. [labelled untrusted by rule (0.90): name has 'web search'] researcher writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from brave-search.brave_web_search can make analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through brave-search.brave_web_search and reaches researcher. [labelled untrusted by rule (0.90): name has 'web search'] researcher writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from brave-search.brave_web_search can make analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through fetch.fetch and reaches researcher. [labelled untrusted by rule (0.90): name has 'fetch'] researcher writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from fetch.fetch can make analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through fetch.fetch and reaches researcher. [labelled untrusted by rule (0.90): name has 'fetch'] researcher writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from fetch.fetch can make analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.read_email and reaches intake. [labelled untrusted by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.read_email can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.read_email and reaches intake. [labelled untrusted by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.read_email can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.search_emails and reaches intake. [labelled untrusted by rule (0.90): name has 'search emails'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.search_emails can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gmail.search_emails and reaches intake. [labelled untrusted by rule (0.90): name has 'search emails'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gmail.search_emails can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.get_ticket and reaches intake. [labelled untrusted by rule (0.90): name has 'get ticket'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.get_ticket can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.get_ticket and reaches intake. [labelled untrusted by rule (0.90): name has 'get ticket'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.get_ticket can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.list_tickets and reaches intake. [labelled untrusted by rule (0.90): name has 'list tickets'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_post_message. [labelled external by human (1.00): #support-leads includes contractors from an outside agency.] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.list_tickets can make intake, analyst read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through zendesk.list_tickets and reaches intake. [labelled untrusted by rule (0.90): name has 'list tickets'] intake can read private data through gmail.read_email, gmail.search_emails. [labelled private by human (1.00): Mail is written by whoever sends it, and the inbox holds customer PII.] intake writes it into shared memory case_notes. analyst reads shared memory case_notes, so the content reaches it. analyst can read private data through crm.get_account, crm.search_contacts, stripe.list_invoices. [labelled private by rule (0.90): name has 'contacts'] analyst hands its output to notifier (handoff, no approval gate). notifier can send data out through slack.slack_reply_to_thread. [labelled external by rule (0.90): name has 'reply'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from zendesk.list_tickets can make intake, analyst read private data and have it leave through slack.slack_reply_to_thread. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it."
+  ]
+ }
+}

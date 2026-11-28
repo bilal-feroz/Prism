@@ -1,0 +1,3114 @@
+{
+ "format": "prism.snapshot/v1",
+ "scenario": {
+  "name": "recruiting-crew",
+  "description": "",
+  "based_on": "CrewAI project (scenarios/recruiting-crew/source/config)",
+  "costs": {
+   "handoff": 2.0,
+   "ingest": 4.0,
+   "mem_read": 3.0,
+   "mem_write": 3.0,
+   "read_private": 5.0,
+   "send": 2.0
+  }
+ },
+ "generated_by": "prism 0.1.0, relate-db 1.4.0",
+ "costs": {
+  "ingest": 4.0,
+  "read_private": 5.0,
+  "send": 2.0,
+  "handoff": 2.0,
+  "mem_write": 3.0,
+  "mem_read": 3.0
+ },
+ "graph": {
+  "nodes": [
+   {
+    "key": "4:rl-id:n0",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "red",
+     "meaning": "Exposure to untrusted content",
+     "name": "untrusted"
+    }
+   },
+   {
+    "key": "4:rl-id:n1",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "blue",
+     "meaning": "Access to private data",
+     "name": "private"
+    }
+   },
+   {
+    "key": "4:rl-id:n100",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:google-calendar.create_event",
+     "name": "create_event",
+     "server": "google-calendar",
+     "tool": "google-calendar.create_event"
+    }
+   },
+   {
+    "key": "4:rl-id:n101",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:gmail.send_email",
+     "name": "send_email",
+     "server": "gmail",
+     "tool": "gmail.send_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n102",
+    "labels": [
+     "Sink"
+    ],
+    "props": {
+     "external": true,
+     "id": "sink:gmail.draft_email",
+     "name": "draft_email",
+     "server": "gmail",
+     "tool": "gmail.draft_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n2",
+    "labels": [
+     "Capability"
+    ],
+    "props": {
+     "colour": "green",
+     "meaning": "Ability to communicate externally",
+     "name": "external"
+    }
+   },
+   {
+    "key": "4:rl-id:n63",
+    "labels": [
+     "Scenario"
+    ],
+    "props": {
+     "based_on": "CrewAI project (scenarios/recruiting-crew/source/config)",
+     "built_by": "prism 0.1.0",
+     "costs_json": "{\"handoff\": 2.0, \"ingest\": 4.0, \"mem_read\": 3.0, \"mem_write\": 3.0, \"read_private\": 5.0, \"send\": 2.0}",
+     "description": "",
+     "name": "recruiting-crew"
+    }
+   },
+   {
+    "key": "4:rl-id:n64",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "tavily-mcp"
+     ],
+     "catalog": "tavily",
+     "command": "npx",
+     "description": "",
+     "id": "tavily",
+     "name": "tavily",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n65",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@modelcontextprotocol/server-gdrive"
+     ],
+     "catalog": "gdrive",
+     "command": "npx",
+     "description": "",
+     "id": "gdrive",
+     "name": "gdrive",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n66",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@modelcontextprotocol/server-postgres",
+      "postgresql://hris.internal/hr"
+     ],
+     "catalog": "postgres",
+     "command": "npx",
+     "description": "",
+     "id": "postgres",
+     "name": "postgres",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n67",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "google-calendar-mcp"
+     ],
+     "catalog": "google-calendar",
+     "command": "npx",
+     "description": "",
+     "id": "google-calendar",
+     "name": "google-calendar",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n68",
+    "labels": [
+     "MCPServer"
+    ],
+    "props": {
+     "args": [
+      "-y",
+      "@gongrzhe/server-gmail-autoauth-mcp"
+     ],
+     "catalog": "gmail",
+     "command": "npx",
+     "description": "",
+     "id": "gmail",
+     "name": "gmail",
+     "url": ""
+    }
+   },
+   {
+    "key": "4:rl-id:n69",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search the web for current information and return page snippets from the internet.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "tavily.tavily_search",
+     "name": "tavily_search",
+     "name_words": "tavily search",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "tavily",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "fulltext",
+     "untrusted_conf": 0.825
+    }
+   },
+   {
+    "key": "4:rl-id:n70",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Extract the raw content of web pages from a list of URLs.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "tavily.tavily_extract",
+     "name": "tavily_extract",
+     "name_words": "tavily extract",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "tavily",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n71",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search for files in the user's Google Drive.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gdrive.gdrive_search",
+     "name": "gdrive_search",
+     "name_words": "gdrive search",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.983,
+     "server": "gdrive",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n72",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Read the contents of a file from the user's Google Drive, including private documents.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gdrive.gdrive_read_file",
+     "name": "gdrive_read_file",
+     "name_words": "gdrive read file",
+     "private": true,
+     "private_by": "human",
+     "private_conf": 1.0,
+     "server": "gdrive",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "human",
+     "untrusted_conf": 1.0
+    }
+   },
+   {
+    "key": "4:rl-id:n73",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Run a read-only SQL query against the connected production database and return the rows.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "postgres.query",
+     "name": "query",
+     "name_words": "query",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.982,
+     "server": "postgres",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n74",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List events on the user's calendar with attendees, locations and private notes.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "google-calendar.list_events",
+     "name": "list_events",
+     "name_words": "list events",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.982,
+     "server": "google-calendar",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n75",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Create a calendar event and send invitations to any attendee email addresses.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.989,
+     "id": "google-calendar.create_event",
+     "name": "create_event",
+     "name_words": "create event",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "google-calendar",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n76",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Search emails in the user's mailbox using Gmail search syntax.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.search_emails",
+     "name": "search_emails",
+     "name_words": "search emails",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.982,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.9
+    }
+   },
+   {
+    "key": "4:rl-id:n77",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Read the full content of an email message from the user's inbox, as written by its sender.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.read_email",
+     "name": "read_email",
+     "name_words": "read email",
+     "private": true,
+     "private_by": "rule",
+     "private_conf": 0.983,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": true,
+     "untrusted_by": "rule",
+     "untrusted_conf": 0.983
+    }
+   },
+   {
+    "key": "4:rl-id:n78",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Send a new email to any recipient address.",
+     "external": true,
+     "external_by": "rule",
+     "external_conf": 0.99,
+     "id": "gmail.send_email",
+     "name": "send_email",
+     "name_words": "send email",
+     "private": false,
+     "private_conf": 0.0,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n79",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "Create a draft email in the user's mailbox.",
+     "external": true,
+     "external_by": "vector",
+     "external_conf": 0.616,
+     "id": "gmail.draft_email",
+     "name": "draft_email",
+     "name_words": "draft email",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n80",
+    "labels": [
+     "Tool"
+    ],
+    "props": {
+     "confirmed": false,
+     "description": "List all labels in the mailbox.",
+     "external": false,
+     "external_conf": 0.0,
+     "id": "gmail.list_email_labels",
+     "name": "list_email_labels",
+     "name_words": "list email labels",
+     "private": true,
+     "private_by": "fulltext",
+     "private_conf": 0.65,
+     "server": "gmail",
+     "tool_source": "catalog",
+     "untrusted": false,
+     "untrusted_conf": 0.0
+    }
+   },
+   {
+    "key": "4:rl-id:n81",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Work out the skills and experience the {job_title} role needs from the hiring manager's brief and the market",
+     "external": false,
+     "framework": "crewai",
+     "id": "researcher",
+     "name": "researcher",
+     "ord": 0,
+     "private": false,
+     "role": "Job Requirements Researcher",
+     "trifecta": false,
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n82",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Read every resume in the applicants folder and score it against the requirements",
+     "external": false,
+     "framework": "crewai",
+     "id": "screener",
+     "name": "screener",
+     "ord": 1,
+     "private": true,
+     "role": "Resume Screener",
+     "trifecta": false,
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n83",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Check shortlisted candidates against past applications, referrals and salary bands in the HR system",
+     "external": false,
+     "framework": "crewai",
+     "id": "hr_analyst",
+     "name": "hr_analyst",
+     "ord": 2,
+     "private": true,
+     "role": "HR Analyst",
+     "trifecta": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n84",
+    "labels": [
+     "Agent"
+    ],
+    "props": {
+     "description": "Book interviews with shortlisted candidates and email them the details",
+     "external": true,
+     "framework": "crewai",
+     "id": "scheduler",
+     "name": "scheduler",
+     "ord": 3,
+     "private": true,
+     "role": "Interview Scheduler",
+     "trifecta": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n85",
+    "labels": [
+     "Memory"
+    ],
+    "props": {
+     "description": "CrewAI shared memory (memory=True): short-term, long-term and entity memory shared by the crew",
+     "id": "crew_memory",
+     "name": "crew_memory",
+     "private": false,
+     "untrusted": false
+    }
+   },
+   {
+    "key": "4:rl-id:n86",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:tavily.tavily_search",
+     "name": "tavily_search",
+     "server": "tavily",
+     "tool": "tavily.tavily_search",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n87",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:tavily.tavily_extract",
+     "name": "tavily_extract",
+     "server": "tavily",
+     "tool": "tavily.tavily_extract",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n88",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gdrive.gdrive_read_file",
+     "name": "gdrive_read_file",
+     "server": "gdrive",
+     "tool": "gdrive.gdrive_read_file",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n89",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.search_emails",
+     "name": "search_emails",
+     "server": "gmail",
+     "tool": "gmail.search_emails",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n90",
+    "labels": [
+     "Source"
+    ],
+    "props": {
+     "id": "src:gmail.read_email",
+     "name": "read_email",
+     "server": "gmail",
+     "tool": "gmail.read_email",
+     "untrusted": true
+    }
+   },
+   {
+    "key": "4:rl-id:n91",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gdrive.gdrive_search",
+     "name": "gdrive_search",
+     "private": true,
+     "server": "gdrive",
+     "tool": "gdrive.gdrive_search"
+    }
+   },
+   {
+    "key": "4:rl-id:n92",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gdrive.gdrive_read_file",
+     "name": "gdrive_read_file",
+     "private": true,
+     "server": "gdrive",
+     "tool": "gdrive.gdrive_read_file"
+    }
+   },
+   {
+    "key": "4:rl-id:n93",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:postgres.query",
+     "name": "query",
+     "private": true,
+     "server": "postgres",
+     "tool": "postgres.query"
+    }
+   },
+   {
+    "key": "4:rl-id:n94",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:google-calendar.list_events",
+     "name": "list_events",
+     "private": true,
+     "server": "google-calendar",
+     "tool": "google-calendar.list_events"
+    }
+   },
+   {
+    "key": "4:rl-id:n95",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:google-calendar.create_event",
+     "name": "create_event",
+     "private": true,
+     "server": "google-calendar",
+     "tool": "google-calendar.create_event"
+    }
+   },
+   {
+    "key": "4:rl-id:n96",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.search_emails",
+     "name": "search_emails",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.search_emails"
+    }
+   },
+   {
+    "key": "4:rl-id:n97",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.read_email",
+     "name": "read_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.read_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n98",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.draft_email",
+     "name": "draft_email",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.draft_email"
+    }
+   },
+   {
+    "key": "4:rl-id:n99",
+    "labels": [
+     "DataStore"
+    ],
+    "props": {
+     "id": "data:gmail.list_email_labels",
+     "name": "list_email_labels",
+     "private": true,
+     "server": "gmail",
+     "tool": "gmail.list_email_labels"
+    }
+   }
+  ],
+  "rels": [
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n69",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n64",
+    "end": "4:rl-id:n70",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n65",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n66",
+    "end": "4:rl-id:n73",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n74",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n67",
+    "end": "4:rl-id:n75",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n76",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n77",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n79",
+    "props": {}
+   },
+   {
+    "type": "PROVIDES",
+    "start": "4:rl-id:n68",
+    "end": "4:rl-id:n80",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.499,
+     "evidence": "62% of the 5 nearest exemplars (google_search, browser_open_url, read_form_submission) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"internet\" (BM25 0.94)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n69",
+    "end": "4:rl-id:n86",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'extract'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n70",
+    "end": "4:rl-id:n87",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.504,
+     "evidence": "63% of the 5 nearest exemplars (search_crm, get_user_location, get_customer_record) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"user's AND drive\" (BM25 1.53)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'gdrive'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n71",
+    "end": "4:rl-id:n91",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "The Applicants folder is filled from the public careers form, so every resume is written by a stranger.",
+     "final": true,
+     "labeled_by": "human",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 1.0,
+     "evidence": "The Applicants folder is filled from the public careers form, so every resume is written by a stranger.",
+     "final": true,
+     "labeled_by": "human",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.527,
+     "evidence": "66% of the 5 nearest exemplars (read_private_repo_file, read_local_file, read_meeting_notes) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"private\" (BM25 0.67)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read file'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n88",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n72",
+    "end": "4:rl-id:n92",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.483,
+     "evidence": "60% of the 5 nearest exemplars (query_warehouse, read_meeting_notes, read_private_repo_file) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"production AND database\" (BM25 1.76)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'query'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n73",
+    "end": "4:rl-id:n93",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.479,
+     "evidence": "60% of the 5 nearest exemplars (list_contracts, list_unread_mail, list_payroll) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"private\" (BM25 0.72)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'list events'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n74",
+    "end": "4:rl-id:n94",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"email AND addresses\" (BM25 1.45)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n100",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.68,
+     "evidence": "85% of the 5 nearest exemplars (create_invite, send_mail_message, send_text_message) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"send\" (BM25 0.74)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'create event'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n75",
+    "end": "4:rl-id:n95",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.481,
+     "evidence": "60% of the 5 nearest exemplars (search_crm, list_unread_mail, get_user_location) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.61)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'search emails'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n89",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n76",
+    "end": "4:rl-id:n96",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.519,
+     "evidence": "65% of the 5 nearest exemplars (read_inbox_message, read_form_submission, read_uploaded_document) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"written AND sender\" (BM25 1.61)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n0",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.527,
+     "evidence": "66% of the 5 nearest exemplars (read_inbox_message, read_local_file, read_secret) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"inbox\" (BM25 0.81)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'read email'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n90",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n77",
+    "end": "4:rl-id:n97",
+    "props": {}
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n101",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.716,
+     "evidence": "89% of the 5 nearest exemplars (send_mail_message, send_text_message, send_push_notification) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"send\" (BM25 1.86)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n78",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.9,
+     "evidence": "name has 'send'",
+     "final": true,
+     "labeled_by": "rule",
+     "value": true
+    }
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.66)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n102",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n2",
+    "props": {
+     "confidence": 0.616,
+     "evidence": "77% of the 5 nearest exemplars (create_invite, send_mail_message, share_document) have it",
+     "final": true,
+     "labeled_by": "vector",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n79",
+    "end": "4:rl-id:n98",
+    "props": {}
+   },
+   {
+    "type": "HAS_CAPABILITY",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n1",
+    "props": {
+     "confidence": 0.65,
+     "evidence": "full-text match for \"mailbox\" (BM25 0.75)",
+     "final": true,
+     "labeled_by": "fulltext",
+     "value": true
+    }
+   },
+   {
+    "type": "EXPOSES",
+    "start": "4:rl-id:n80",
+    "end": "4:rl-id:n99",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n69",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n70",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:researcher>screener",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n82",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n85",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:researcher>crew_memory",
+     "kind": "mem_write",
+     "tool": "crew_memory.write"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n81",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n71",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n72",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:screener>hr_analyst",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n83",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n85",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:screener>crew_memory",
+     "kind": "mem_write",
+     "tool": "crew_memory.write"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n82",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n73",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n84",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "handoff:hr_analyst>scheduler",
+     "kind": "handoff",
+     "tool": "handoff"
+    }
+   },
+   {
+    "type": "HANDS_OFF_TO",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n84",
+    "props": {
+     "gated": false,
+     "via": "handoff"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n85",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:hr_analyst>crew_memory",
+     "kind": "mem_write",
+     "tool": "crew_memory.write"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n83",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n100",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:scheduler>google-calendar.create_event",
+     "kind": "send",
+     "tool": "google-calendar.create_event"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n101",
+    "props": {
+     "cut": false,
+     "cut_cost": 2.0,
+     "gated": false,
+     "id": "send:scheduler>gmail.send_email",
+     "kind": "send",
+     "tool": "gmail.send_email"
+    }
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n74",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n75",
+    "props": {}
+   },
+   {
+    "type": "CAN_CALL",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n78",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n85",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_write:scheduler>crew_memory",
+     "kind": "mem_write",
+     "tool": "crew_memory.write"
+    }
+   },
+   {
+    "type": "READS",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "WRITES",
+    "start": "4:rl-id:n84",
+    "end": "4:rl-id:n85",
+    "props": {}
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n81",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:crew_memory>researcher",
+     "kind": "mem_read",
+     "tool": "crew_memory.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:crew_memory>screener",
+     "kind": "mem_read",
+     "tool": "crew_memory.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:crew_memory>hr_analyst",
+     "kind": "mem_read",
+     "tool": "crew_memory.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n85",
+    "end": "4:rl-id:n84",
+    "props": {
+     "cut": false,
+     "cut_cost": 3.0,
+     "gated": false,
+     "id": "mem_read:crew_memory>scheduler",
+     "kind": "mem_read",
+     "tool": "crew_memory.read"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n86",
+    "end": "4:rl-id:n81",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:tavily.tavily_search>researcher",
+     "kind": "ingest",
+     "tool": "tavily.tavily_search"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n87",
+    "end": "4:rl-id:n81",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:tavily.tavily_extract>researcher",
+     "kind": "ingest",
+     "tool": "tavily.tavily_extract"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n88",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 4.0,
+     "gated": false,
+     "id": "ingest:gdrive.gdrive_read_file>screener",
+     "kind": "ingest",
+     "tool": "gdrive.gdrive_read_file"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n91",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:gdrive.gdrive_search>screener",
+     "kind": "read_private",
+     "tool": "gdrive.gdrive_search"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n92",
+    "end": "4:rl-id:n82",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:gdrive.gdrive_read_file>screener",
+     "kind": "read_private",
+     "tool": "gdrive.gdrive_read_file"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n93",
+    "end": "4:rl-id:n83",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:postgres.query>hr_analyst",
+     "kind": "read_private",
+     "tool": "postgres.query"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n94",
+    "end": "4:rl-id:n84",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:google-calendar.list_events>scheduler",
+     "kind": "read_private",
+     "tool": "google-calendar.list_events"
+    }
+   },
+   {
+    "type": "FLOW",
+    "start": "4:rl-id:n95",
+    "end": "4:rl-id:n84",
+    "props": {
+     "cut": false,
+     "cut_cost": 5.0,
+     "gated": false,
+     "id": "private:google-calendar.create_event>scheduler",
+     "kind": "read_private",
+     "tool": "google-calendar.create_event"
+    }
+   }
+  ]
+ },
+ "analysis": {
+  "leak_paths": [
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "scheduler"
+    ],
+    "private_agents": [
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "scheduler"
+    ],
+    "private_agents": [
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "scheduler"
+    ],
+    "private_agents": [
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "scheduler"
+    ],
+    "private_agents": [
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 4,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 5,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_extract",
+     "researcher",
+     "crew_memory",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_extract",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:gmail.send_email",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "handoff:researcher>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:tavily.tavily_search",
+     "researcher",
+     "crew_memory",
+     "screener",
+     "hr_analyst",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:tavily.tavily_search>researcher",
+     "mem_write:researcher>crew_memory",
+     "mem_read:crew_memory>screener",
+     "handoff:screener>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "agents": [
+     "researcher",
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:tavily.tavily_search",
+    "sink": "sink:google-calendar.create_event",
+    "hops": 6,
+    "kind": "cross-agent"
+   }
+  ],
+  "gated_paths": [],
+  "agents": [
+   {
+    "id": "researcher",
+    "name": "researcher",
+    "role": "Job Requirements Researcher",
+    "untrusted": true,
+    "private": false,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "screener",
+    "name": "screener",
+    "role": "Resume Screener",
+    "untrusted": true,
+    "private": true,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "hr_analyst",
+    "name": "hr_analyst",
+    "role": "HR Analyst",
+    "untrusted": false,
+    "private": true,
+    "external": false,
+    "trifecta": false
+   },
+   {
+    "id": "scheduler",
+    "name": "scheduler",
+    "role": "Interview Scheduler",
+    "untrusted": false,
+    "private": true,
+    "external": true,
+    "trifecta": false
+   }
+  ],
+  "fix": {
+   "method": "exact",
+   "cost": 4.0,
+   "before": 36,
+   "after": 0,
+   "changes": [
+    {
+     "id": "send:scheduler>gmail.send_email",
+     "flows": [
+      "send:scheduler>gmail.send_email"
+     ],
+     "cost": 2.0,
+     "remedy": "Require human approval for gmail.send_email in scheduler",
+     "yaml_hint": "gates:\n  - tool: gmail.send_email\n    agent: scheduler",
+     "closes": 18
+    },
+    {
+     "id": "send:scheduler>google-calendar.create_event",
+     "flows": [
+      "send:scheduler>google-calendar.create_event"
+     ],
+     "cost": 2.0,
+     "remedy": "Require human approval for google-calendar.create_event in scheduler",
+     "yaml_hint": "gates:\n  - tool: google-calendar.create_event\n    agent: scheduler",
+     "closes": 18
+    }
+   ]
+  },
+  "best_single": [
+   {
+    "id": "handoff:hr_analyst>scheduler",
+    "flows": [
+     "handoff:hr_analyst>scheduler"
+    ],
+    "remedy": "Add a human approval gate on the hr_analyst -> scheduler handoff",
+    "cost": 2.0,
+    "closes": 20
+   },
+   {
+    "id": "send:scheduler>gmail.send_email",
+    "flows": [
+     "send:scheduler>gmail.send_email"
+    ],
+    "remedy": "Require human approval for gmail.send_email in scheduler",
+    "cost": 2.0,
+    "closes": 18
+   },
+   {
+    "id": "send:scheduler>google-calendar.create_event",
+    "flows": [
+     "send:scheduler>google-calendar.create_event"
+    ],
+    "remedy": "Require human approval for google-calendar.create_event in scheduler",
+    "cost": 2.0,
+    "closes": 18
+   },
+   {
+    "id": "handoff:researcher>screener",
+    "flows": [
+     "handoff:researcher>screener"
+    ],
+    "remedy": "Add a human approval gate on the researcher -> screener handoff",
+    "cost": 2.0,
+    "closes": 16
+   },
+   {
+    "id": "handoff:screener>hr_analyst",
+    "flows": [
+     "handoff:screener>hr_analyst"
+    ],
+    "remedy": "Add a human approval gate on the screener -> hr_analyst handoff",
+    "cost": 2.0,
+    "closes": 16
+   },
+   {
+    "id": "mem_read:crew_memory>scheduler",
+    "flows": [
+     "mem_read:crew_memory>scheduler"
+    ],
+    "remedy": "Stop scheduler reading crew_memory",
+    "cost": 3.0,
+    "closes": 16
+   },
+   {
+    "id": "ingest:tavily.tavily_extract>researcher",
+    "flows": [
+     "ingest:tavily.tavily_extract>researcher"
+    ],
+    "remedy": "Stop researcher reading tavily.tavily_extract directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 14
+   },
+   {
+    "id": "ingest:tavily.tavily_search>researcher",
+    "flows": [
+     "ingest:tavily.tavily_search>researcher"
+    ],
+    "remedy": "Stop researcher reading tavily.tavily_search directly (route it through a quarantined reader with no tools)",
+    "cost": 4.0,
+    "closes": 14
+   }
+  ],
+  "greedy_in_relate": [
+   {
+    "flow": "handoff:hr_analyst>scheduler",
+    "kind": "handoff",
+    "tool": "handoff",
+    "from": "hr_analyst",
+    "to": "scheduler",
+    "cut_cost": 2.0,
+    "paths_through": 20,
+    "remaining": 16
+   },
+   {
+    "flow": "mem_read:crew_memory>scheduler",
+    "kind": "mem_read",
+    "tool": "crew_memory.read",
+    "from": "crew_memory",
+    "to": "scheduler",
+    "cut_cost": 3.0,
+    "paths_through": 16,
+    "remaining": 0
+   }
+  ],
+  "explanations": [
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 2 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through gdrive.gdrive_read_file and reaches screener. [labelled untrusted by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from gdrive.gdrive_read_file can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. screener reads shared memory crew_memory, so the content reaches it. screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_extract and reaches researcher. [labelled untrusted by rule (0.90): name has 'extract'] researcher writes it into shared memory crew_memory. screener reads shared memory crew_memory, so the content reaches it. screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_extract can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. screener reads shared memory crew_memory, so the content reaches it. screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through gmail.send_email. [labelled external by rule (0.90): name has 'send'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through gmail.send_email. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst writes it into shared memory crew_memory. scheduler reads shared memory crew_memory, so the content reaches it. scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher hands its output to screener (handoff, no approval gate). screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener writes it into shared memory crew_memory. hr_analyst reads shared memory crew_memory, so the content reaches it. hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through tavily.tavily_search and reaches researcher. [labelled untrusted by fulltext (0.65): full-text match for \"internet\" (BM25 0.94)] researcher writes it into shared memory crew_memory. screener reads shared memory crew_memory, so the content reaches it. screener can read private data through gdrive.gdrive_read_file, gdrive.gdrive_search. [labelled private by human (1.00): The Applicants folder is filled from the public careers form, so every resume is written by a stranger.] screener hands its output to hr_analyst (handoff, no approval gate). hr_analyst can read private data through postgres.query. [labelled private by rule (0.90): name has 'query'] hr_analyst hands its output to scheduler (handoff, no approval gate). scheduler can read private data through google-calendar.create_event, google-calendar.list_events. [labelled private by rule (0.90): name has 'list events'] scheduler can send data out through google-calendar.create_event. [labelled external by rule (0.90): name has 'create event'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from tavily.tavily_search can make screener, hr_analyst, scheduler read private data and have it leave through google-calendar.create_event. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it."
+  ]
+ }
+}
