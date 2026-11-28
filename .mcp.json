@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "prism-support-desk": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "stores/support-desk.rl", "--read-only"]
+    },
+    "prism-recruiting-crew": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "stores/recruiting-crew.rl", "--read-only"]
+    }
+  }
+}
