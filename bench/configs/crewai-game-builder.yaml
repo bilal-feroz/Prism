@@ -1,0 +1,7 @@
+name: crewai-game-builder
+based_on: CrewAI examples, game-builder-crew
+agents:
+  senior_engineer: {handoff_to: [qa_engineer]}
+  qa_engineer: {handoff_to: [chief_qa_engineer]}
+  chief_qa_engineer: {}
+expect: {leaks: false, cross_agent: false, why: "no tools at all"}

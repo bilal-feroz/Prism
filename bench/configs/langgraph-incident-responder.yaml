@@ -1,0 +1,8 @@
+name: langgraph-incident-responder
+based_on: LangGraph example, on-call incident triage
+servers: {discord: {catalog: discord}, postgres: {catalog: postgres}, jira: {catalog: jira}, twilio: {catalog: twilio}}
+agents:
+  watcher: {tools: [discord.discord_read_messages], handoff_to: [diagnoser]}
+  diagnoser: {tools: [postgres.query, jira.jira_search], handoff_to: [pager]}
+  pager: {tools: [twilio.send_sms]}
+expect: {leaks: true, cross_agent: true, why: "community messages reach the diagnoser with production data; the pager texts any number"}

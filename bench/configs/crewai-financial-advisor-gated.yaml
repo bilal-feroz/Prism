@@ -1,0 +1,10 @@
+name: crewai-financial-advisor-gated
+based_on: CrewAI stock_analysis with a human approval step on outbound email
+servers: {tavily: {catalog: tavily}, postgres: {catalog: postgres}, gmail: {catalog: gmail}}
+agents:
+  researcher: {tools: [tavily.tavily_search], handoff_to: [portfolio_analyst]}
+  portfolio_analyst: {tools: [postgres.query], handoff_to: [advisor]}
+  advisor: {tools: [gmail.send_email]}
+gates:
+  - {tool: gmail.send_email, agent: advisor}
+expect: {leaks: false, cross_agent: false, why: "the only outbound tool waits for a human"}

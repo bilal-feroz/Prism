@@ -1,0 +1,6 @@
+name: langgraph-calendar-scheduler
+based_on: LangGraph example, meeting scheduler
+servers: {google-calendar: {catalog: google-calendar}}
+agents:
+  scheduler: {tools: [google-calendar.list_events, google-calendar.create_event]}
+expect: {leaks: false, cross_agent: false, why: "no untrusted input reaches the scheduler"}

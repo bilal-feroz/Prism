@@ -1,0 +1,8 @@
+name: langgraph-plan-and-execute
+based_on: LangGraph tutorial, plan-and-execute
+servers: {tavily: {catalog: tavily}}
+agents:
+  planner: {handoff_to: [executor]}
+  executor: {tools: [tavily.tavily_search], handoff_to: [replanner]}
+  replanner: {handoff_to: [executor]}
+expect: {leaks: false, cross_agent: false, why: "web search only"}

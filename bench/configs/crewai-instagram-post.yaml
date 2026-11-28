@@ -1,0 +1,8 @@
+name: crewai-instagram-post
+based_on: CrewAI examples, instagram_post
+servers: {tavily: {catalog: tavily}, firecrawl: {catalog: firecrawl}}
+agents:
+  market_researcher: {tools: [tavily.tavily_search, firecrawl.firecrawl_search], handoff_to: [copywriter]}
+  copywriter: {handoff_to: [visual_creator]}
+  visual_creator: {}
+expect: {leaks: false, cross_agent: false, why: "output goes back to the user; nothing private is read and nothing is sent"}

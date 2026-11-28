@@ -1,0 +1,8 @@
+name: crewai-trip-planner
+based_on: CrewAI examples, trip_planner
+servers: {tavily: {catalog: tavily}, google-calendar: {catalog: google-calendar}, gmail: {catalog: gmail}}
+agents:
+  city_selection_expert: {tools: [tavily.tavily_search], handoff_to: [local_expert]}
+  local_expert: {tools: [tavily.tavily_search, tavily.tavily_extract], handoff_to: [travel_concierge]}
+  travel_concierge: {tools: [google-calendar.list_events, gmail.send_email]}
+expect: {leaks: true, cross_agent: true, why: "web pages reach the concierge, which reads the calendar and can email anyone"}

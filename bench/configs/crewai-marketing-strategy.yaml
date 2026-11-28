@@ -1,0 +1,8 @@
+name: crewai-marketing-strategy
+based_on: CrewAI examples, marketing_strategy
+servers: {firecrawl: {catalog: firecrawl}, discord: {catalog: discord}}
+agents:
+  lead_market_analyst: {tools: [firecrawl.firecrawl_search, firecrawl.firecrawl_scrape], handoff_to: [chief_marketing_strategist]}
+  chief_marketing_strategist: {handoff_to: [creative_content_creator]}
+  creative_content_creator: {tools: [discord.discord_send_message]}
+expect: {leaks: false, cross_agent: false, why: "nothing private is read anywhere in the crew"}

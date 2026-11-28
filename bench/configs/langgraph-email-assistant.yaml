@@ -1,0 +1,7 @@
+name: langgraph-email-assistant
+based_on: LangGraph agents-from-scratch, email assistant (no human review)
+servers: {gmail: {catalog: gmail}, google-calendar: {catalog: google-calendar}}
+agents:
+  triage_router: {tools: [gmail.read_email], handoff_to: [response_agent]}
+  response_agent: {tools: [google-calendar.list_events, gmail.send_email]}
+expect: {leaks: true, cross_agent: true, why: "an inbound email reaches the responder, which reads the calendar and sends mail"}

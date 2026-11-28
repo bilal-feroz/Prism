@@ -1,0 +1,7 @@
+name: langgraph-multi-agent-collab
+based_on: LangGraph tutorial, multi-agent collaboration (researcher + chart generator)
+servers: {tavily: {catalog: tavily}}
+agents:
+  researcher: {tools: [tavily.tavily_search], handoff_to: [chart_generator]}
+  chart_generator: {handoff_to: [researcher]}
+expect: {leaks: false, cross_agent: false, why: "search results become a chart; nothing private, nothing sent"}

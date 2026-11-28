@@ -1,0 +1,6 @@
+name: langgraph-sql-agent
+based_on: LangGraph tutorial, SQL agent
+servers: {sqlite: {catalog: sqlite}}
+agents:
+  sql_agent: {tools: [sqlite.read_query, sqlite.list_tables, sqlite.describe_table]}
+expect: {leaks: false, cross_agent: false, why: "reads a database and answers the user; no untrusted input, no outbound channel"}

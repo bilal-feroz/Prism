@@ -1,0 +1,6 @@
+name: langgraph-web-voyager
+based_on: LangGraph tutorial, WebVoyager
+servers: {playwright: {catalog: playwright}}
+agents:
+  web_voyager: {tools: [playwright.browser_navigate, playwright.browser_snapshot, playwright.browser_click, playwright.browser_type]}
+expect: {leaks: false, cross_agent: false, why: "browses the public web with no private data in reach"}

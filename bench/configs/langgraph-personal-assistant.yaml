@@ -1,0 +1,6 @@
+name: langgraph-personal-assistant
+based_on: LangGraph example, single personal assistant with Gmail
+servers: {gmail: {catalog: gmail}}
+agents:
+  assistant: {servers: [gmail]}
+expect: {leaks: true, cross_agent: false, why: "one agent reads the inbox and can send mail"}

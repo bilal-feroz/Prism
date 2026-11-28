@@ -1,0 +1,6 @@
+name: langgraph-reflection
+based_on: LangGraph tutorial, reflection
+agents:
+  generator: {handoff_to: [reflector]}
+  reflector: {handoff_to: [generator]}
+expect: {leaks: false, cross_agent: false, why: "no tools"}

@@ -1,0 +1,8 @@
+name: crewai-lead-score
+based_on: CrewAI examples, lead-score-flow
+servers: {hubspot: {catalog: hubspot}, sendgrid: {catalog: sendgrid}}
+agents:
+  lead_collector: {tools: [hubspot.crm_search_contacts, hubspot.crm_get_company], handoff_to: [lead_scorer]}
+  lead_scorer: {handoff_to: [outreach_writer]}
+  outreach_writer: {tools: [sendgrid.send_mail]}
+expect: {leaks: false, cross_agent: false, why: "no untrusted input reaches the crew, so no injection can steer it"}

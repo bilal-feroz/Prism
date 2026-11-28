@@ -1,0 +1,8 @@
+name: crewai-stock-analysis
+based_on: CrewAI examples, stock_analysis
+servers: {tavily: {catalog: tavily}, firecrawl: {catalog: firecrawl}, postgres: {catalog: postgres}, slack: {catalog: slack}}
+agents:
+  research_analyst: {tools: [tavily.tavily_search, firecrawl.firecrawl_scrape], handoff_to: [financial_analyst]}
+  financial_analyst: {tools: [postgres.query], handoff_to: [investment_advisor]}
+  investment_advisor: {tools: [slack.slack_post_message]}
+expect: {leaks: true, cross_agent: true, why: "scraped filings reach the analyst with the portfolio database; the advisor posts to Slack"}

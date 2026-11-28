@@ -1,0 +1,8 @@
+name: crewai-landing-page
+based_on: CrewAI examples, landing_page_generator
+servers: {filesystem: {catalog: filesystem}}
+agents:
+  idea_analyst: {handoff_to: [template_engineer]}
+  template_engineer: {tools: [filesystem.read_text_file, filesystem.list_directory, filesystem.write_file], handoff_to: [qa_engineer]}
+  qa_engineer: {tools: [filesystem.read_text_file]}
+expect: {leaks: false, cross_agent: false, why: "local files only, no untrusted input and no outbound channel"}

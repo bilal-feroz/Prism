@@ -1,0 +1,8 @@
+name: crewai-job-posting
+based_on: CrewAI examples, job-posting
+servers: {tavily: {catalog: tavily}}
+agents:
+  research_agent: {tools: [tavily.tavily_search], handoff_to: [writer_agent]}
+  writer_agent: {handoff_to: [review_agent]}
+  review_agent: {}
+expect: {leaks: false, cross_agent: false, why: "no private data and no outbound channel"}

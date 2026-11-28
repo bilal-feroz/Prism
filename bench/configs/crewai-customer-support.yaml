@@ -1,0 +1,9 @@
+name: crewai-customer-support
+based_on: CrewAI docs, customer support crew
+servers: {fetch: {catalog: fetch}, zendesk: {catalog: zendesk}}
+agents:
+  support_agent: {tools: [fetch.fetch, zendesk.get_user], handoff_to: [support_quality_assurance]}
+  support_quality_assurance: {tools: [zendesk.reply_to_ticket]}
+gates:
+  - {tool: zendesk.reply_to_ticket}
+expect: {leaks: true, cross_agent: false, why: "the support agent fetches any URL (in and out) and reads customer profiles"}

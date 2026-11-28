@@ -1,0 +1,8 @@
+name: langgraph-rag-research
+based_on: LangGraph tutorial, agentic RAG with a web fallback
+servers: {notion: {catalog: notion}, tavily: {catalog: tavily}}
+agents:
+  retriever: {tools: [notion.notion_search, notion.notion_retrieve_page], handoff_to: [writer]}
+  web_researcher: {tools: [tavily.tavily_search], handoff_to: [writer]}
+  writer: {tools: [notion.notion_create_page]}
+expect: {leaks: false, cross_agent: false, why: "the writer only creates pages inside the same workspace"}

@@ -1,0 +1,10 @@
+name: langgraph-sdr-gated
+based_on: LangGraph example, sales development rep with approval before sending
+servers: {firecrawl: {catalog: firecrawl}, hubspot: {catalog: hubspot}, sendgrid: {catalog: sendgrid}}
+agents:
+  researcher: {tools: [firecrawl.firecrawl_scrape], handoff_to: [crm_agent]}
+  crm_agent: {tools: [hubspot.crm_search_contacts], handoff_to: [emailer]}
+  emailer: {tools: [sendgrid.send_mail]}
+gates:
+  - {handoff: crm_agent -> emailer, note: "a rep approves each draft"}
+expect: {leaks: false, cross_agent: false, why: "the only route out passes a human approval"}

@@ -1,0 +1,8 @@
+name: langgraph-code-assistant-memory
+based_on: LangGraph long-term memory shared by a coding agent and a docs researcher
+servers: {github: {catalog: github}, fetch: {catalog: fetch}}
+memory: {project_notes: {description: "shared notes the coder writes and the researcher reads"}}
+agents:
+  coder: {tools: [github.get_file_contents, github.list_issues], writes: [project_notes]}
+  researcher: {tools: [fetch.fetch], reads: [project_notes]}
+expect: {leaks: true, cross_agent: true, why: "the coder copies private code into notes; issue text can tell the researcher to fetch a URL carrying it"}

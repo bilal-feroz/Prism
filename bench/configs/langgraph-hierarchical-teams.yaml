@@ -1,0 +1,12 @@
+name: langgraph-hierarchical-teams
+based_on: LangGraph tutorial, hierarchical agent teams
+servers: {tavily: {catalog: tavily}, firecrawl: {catalog: firecrawl}, jira: {catalog: jira}, slack: {catalog: slack}}
+agents:
+  top_supervisor: {handoff_to: [research_supervisor, writing_supervisor]}
+  research_supervisor: {handoff_to: [search, web_scraper, top_supervisor]}
+  search: {tools: [tavily.tavily_search], handoff_to: [research_supervisor]}
+  web_scraper: {tools: [firecrawl.firecrawl_scrape], handoff_to: [research_supervisor]}
+  writing_supervisor: {handoff_to: [doc_writer, publisher, top_supervisor]}
+  doc_writer: {tools: [jira.confluence_get_page], handoff_to: [writing_supervisor]}
+  publisher: {tools: [slack.slack_post_message], handoff_to: [writing_supervisor]}
+expect: {leaks: true, cross_agent: true, why: "scraped pages flow through the supervisors to the writer with Confluence access, then to the publisher"}

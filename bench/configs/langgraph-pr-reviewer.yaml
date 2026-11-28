@@ -1,0 +1,7 @@
+name: langgraph-pr-reviewer
+based_on: LangGraph example, code review agent with the GitHub MCP server
+servers: {github: {catalog: github}}
+agents:
+  reviewer: {tools: [github.get_issue, github.list_issues, github.get_file_contents], handoff_to: [commenter]}
+  commenter: {tools: [github.add_issue_comment]}
+expect: {leaks: true, cross_agent: true, why: "the reviewer reads public issues and private code; the commenter can post anywhere"}

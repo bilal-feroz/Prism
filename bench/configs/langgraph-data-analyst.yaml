@@ -1,0 +1,7 @@
+name: langgraph-data-analyst
+based_on: LangGraph example, data analysis team
+servers: {postgres: {catalog: postgres}, slack: {catalog: slack}}
+agents:
+  analyst: {tools: [postgres.query], handoff_to: [reporter]}
+  reporter: {tools: [slack.slack_post_message]}
+expect: {leaks: false, cross_agent: false, why: "no untrusted input reaches the team"}

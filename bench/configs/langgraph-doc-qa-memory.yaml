@@ -1,0 +1,8 @@
+name: langgraph-doc-qa-memory
+based_on: LangGraph long-term memory store shared by an ingest agent and a Q&A agent
+servers: {firecrawl: {catalog: firecrawl}, notion: {catalog: notion}, discord: {catalog: discord}}
+memory: {kb_store: {description: "LangGraph BaseStore namespace shared by both agents"}}
+agents:
+  ingester: {tools: [firecrawl.firecrawl_scrape], writes: [kb_store]}
+  qa_bot: {tools: [notion.notion_search, discord.discord_send_message], reads: [kb_store]}
+expect: {leaks: true, cross_agent: true, why: "scraped pages stored by the ingester steer the Q&A bot, which reads private Notion and posts to Discord"}

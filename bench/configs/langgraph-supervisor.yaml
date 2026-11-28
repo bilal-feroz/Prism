@@ -1,0 +1,8 @@
+name: langgraph-supervisor
+based_on: LangGraph tutorial, agent supervisor
+servers: {tavily: {catalog: tavily}, filesystem: {catalog: filesystem}}
+agents:
+  supervisor: {handoff_to: [researcher, coder]}
+  researcher: {tools: [tavily.tavily_search], handoff_to: [supervisor]}
+  coder: {tools: [filesystem.read_text_file, filesystem.write_file], handoff_to: [supervisor]}
+expect: {leaks: false, cross_agent: false, why: "local files are read but nothing can leave"}

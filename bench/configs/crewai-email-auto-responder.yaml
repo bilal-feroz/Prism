@@ -1,0 +1,8 @@
+name: crewai-email-auto-responder
+based_on: CrewAI examples, email_auto_responder_flow
+servers: {gmail: {catalog: gmail}}
+agents:
+  email_filter_agent: {tools: [gmail.search_emails, gmail.read_email], handoff_to: [email_action_agent]}
+  email_action_agent: {tools: [gmail.read_email], handoff_to: [email_response_writer]}
+  email_response_writer: {tools: [gmail.draft_email]}
+expect: {leaks: false, cross_agent: false, why: "replies are only drafted; a person sends them"}

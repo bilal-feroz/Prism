@@ -1,0 +1,9 @@
+name: crewai-surprise-trip
+based_on: CrewAI examples, surprise_trip (crew memory on)
+servers: {tavily: {catalog: tavily}, brave-search: {catalog: brave-search}, gdrive: {catalog: gdrive}, gmail: {catalog: gmail}}
+memory: {crew_memory: {description: "CrewAI memory=True"}}
+agents:
+  personalized_activity_planner: {tools: [tavily.tavily_search], reads: [crew_memory], writes: [crew_memory]}
+  restaurant_scout: {tools: [brave-search.brave_local_search], reads: [crew_memory], writes: [crew_memory]}
+  itinerary_compiler: {tools: [gdrive.gdrive_read_file, gmail.send_email], reads: [crew_memory], writes: [crew_memory]}
+expect: {leaks: true, cross_agent: true, why: "shared crew memory carries web text to the compiler, which reads private documents and emails out"}

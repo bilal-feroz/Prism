@@ -1,0 +1,9 @@
+name: crewai-meeting-prep
+based_on: CrewAI examples, prep-for-a-meeting
+servers: {tavily: {catalog: tavily}, google-calendar: {catalog: google-calendar}, gmail: {catalog: gmail}}
+agents:
+  research_agent: {tools: [tavily.tavily_search, tavily.tavily_extract], handoff_to: [industry_analyst]}
+  industry_analyst: {tools: [tavily.tavily_search], handoff_to: [meeting_strategy_agent]}
+  meeting_strategy_agent: {tools: [google-calendar.list_events], handoff_to: [summary_and_briefing_agent]}
+  summary_and_briefing_agent: {tools: [gmail.send_email]}
+expect: {leaks: true, cross_agent: true, why: "web research reaches the agent with private calendar notes; the briefing is emailed"}

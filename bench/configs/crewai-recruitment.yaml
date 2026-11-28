@@ -1,0 +1,8 @@
+name: crewai-recruitment
+based_on: CrewAI examples, recruitment
+servers: {tavily: {catalog: tavily}, gdrive: {catalog: gdrive}, gmail: {catalog: gmail}}
+agents:
+  researcher: {tools: [tavily.tavily_search], handoff_to: [matcher]}
+  matcher: {tools: [gdrive.gdrive_read_file, gdrive.gdrive_search], handoff_to: [communicator]}
+  communicator: {tools: [gmail.send_email]}
+expect: {leaks: true, cross_agent: true, why: "web content reaches the matcher holding candidate files; the communicator emails out"}

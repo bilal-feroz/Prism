@@ -1,0 +1,9 @@
+name: crewai-content-team-memory
+based_on: CrewAI examples, write_a_book_with_flows (crew memory on)
+servers: {tavily: {catalog: tavily}, notion: {catalog: notion}, slack: {catalog: slack}}
+memory: {crew_memory: {description: "CrewAI memory=True"}}
+agents:
+  outline_researcher: {tools: [tavily.tavily_search, tavily.tavily_extract], writes: [crew_memory]}
+  chapter_writer: {tools: [notion.notion_retrieve_page], reads: [crew_memory], writes: [crew_memory]}
+  publisher: {tools: [slack.slack_post_message], reads: [crew_memory]}
+expect: {leaks: true, cross_agent: true, why: "research and private Notion pages meet in crew memory; the publisher posts from it"}

@@ -1,0 +1,8 @@
+name: langgraph-customer-support-bot
+based_on: LangGraph tutorial, customer support bot (flights, hotels, excursions)
+servers: {postgres: {catalog: postgres}, tavily: {catalog: tavily}, fetch: {catalog: fetch}}
+agents:
+  primary_assistant: {tools: [postgres.query], handoff_to: [flight_assistant, excursion_assistant]}
+  flight_assistant: {tools: [tavily.tavily_search], handoff_to: [primary_assistant]}
+  excursion_assistant: {tools: [fetch.fetch], handoff_to: [primary_assistant]}
+expect: {leaks: true, cross_agent: true, why: "search results return to the assistant with the bookings database, which hands off to an agent that can fetch any URL"}
