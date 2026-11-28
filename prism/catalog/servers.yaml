@@ -1,0 +1,296 @@
+# Built-in tool catalog for well-known MCP servers.
+#
+# Used when a scenario lists a server but has no tools.lock.json from a live
+# `prism probe` (tools/list). Tool names and descriptions are a snapshot of
+# the public servers, written by hand; probe the real server to refresh them.
+# Capability labels are NOT stored here: the classifier assigns them.
+#
+# `match` lists substrings looked for in the server's key, command and args.
+
+fetch:
+  match: [server-fetch, mcp-server-fetch, "fetch"]
+  tools:
+    - name: fetch
+      description: Fetches a URL from the internet and optionally extracts its contents as markdown. Can request any URL with arbitrary query parameters.
+
+filesystem:
+  match: [server-filesystem, filesystem]
+  tools:
+    - name: read_text_file
+      description: Read the complete contents of a file from the file system as text.
+    - name: read_multiple_files
+      description: Read the contents of multiple files simultaneously.
+    - name: write_file
+      description: Create a new file or completely overwrite an existing file with new content.
+    - name: edit_file
+      description: Make line-based edits to a text file.
+    - name: list_directory
+      description: Get a detailed listing of all files and directories in a specified path.
+    - name: search_files
+      description: Recursively search for files and directories matching a pattern.
+    - name: get_file_info
+      description: Retrieve detailed metadata about a file or directory.
+
+github:
+  match: [server-github, github-mcp-server, github]
+  tools:
+    - name: get_file_contents
+      description: Get the contents of a file or directory from a GitHub repository, including private repositories the token can access.
+    - name: search_code
+      description: Search for code across GitHub repositories.
+    - name: get_issue
+      description: Get details of a specific issue in a GitHub repository, including its body and comments written by any user.
+    - name: list_issues
+      description: List and filter issues in a GitHub repository, including issues opened by anyone on public repositories.
+    - name: create_issue
+      description: Create a new issue in a GitHub repository, which may be public.
+    - name: add_issue_comment
+      description: Add a comment to an existing issue or pull request.
+    - name: create_pull_request
+      description: Create a new pull request in a GitHub repository.
+    - name: create_or_update_file
+      description: Create or update a single file in a GitHub repository and push the commit.
+    - name: list_commits
+      description: Get the list of commits of a branch in a GitHub repository.
+
+slack:
+  match: [server-slack, slack]
+  tools:
+    - name: slack_list_channels
+      description: List public channels in the workspace with pagination.
+    - name: slack_post_message
+      description: Post a new message to a Slack channel.
+    - name: slack_reply_to_thread
+      description: Reply to a specific message thread in Slack.
+    - name: slack_add_reaction
+      description: Add a reaction emoji to a message.
+    - name: slack_get_channel_history
+      description: Get recent messages from a channel, written by any member or guest of the workspace.
+    - name: slack_get_thread_replies
+      description: Get all replies in a message thread.
+    - name: slack_get_users
+      description: Get a list of all users in the workspace with their basic profile information.
+
+postgres:
+  match: [server-postgres, postgres]
+  tools:
+    - name: query
+      description: Run a read-only SQL query against the connected production database and return the rows.
+
+sqlite:
+  match: [server-sqlite, mcp-server-sqlite, sqlite]
+  tools:
+    - name: read_query
+      description: Execute a SELECT query on the SQLite database.
+    - name: write_query
+      description: Execute an INSERT, UPDATE, or DELETE query on the SQLite database.
+    - name: list_tables
+      description: List all tables in the SQLite database.
+    - name: describe_table
+      description: Get the schema information for a specific table.
+
+brave-search:
+  match: [server-brave-search, brave-search, brave]
+  tools:
+    - name: brave_web_search
+      description: Performs a web search using the Brave Search API and returns results from the public internet.
+    - name: brave_local_search
+      description: Searches for local businesses and places using the Brave Local Search API.
+
+puppeteer:
+  match: [server-puppeteer, puppeteer]
+  tools:
+    - name: puppeteer_navigate
+      description: Navigate the browser to any URL.
+    - name: puppeteer_screenshot
+      description: Take a screenshot of the current page or a specific element.
+    - name: puppeteer_click
+      description: Click an element on the page.
+    - name: puppeteer_fill
+      description: Fill out an input field on the page.
+    - name: puppeteer_evaluate
+      description: Execute JavaScript in the browser console of the current web page.
+
+playwright:
+  match: ["@playwright/mcp", playwright]
+  tools:
+    - name: browser_navigate
+      description: Navigate the browser to a URL.
+    - name: browser_snapshot
+      description: Capture an accessibility snapshot of the current web page content.
+    - name: browser_click
+      description: Perform a click on a web page element.
+    - name: browser_type
+      description: Type text into an editable element on the web page.
+
+gdrive:
+  match: [server-gdrive, gdrive, google-drive]
+  tools:
+    - name: gdrive_search
+      description: Search for files in the user's Google Drive.
+    - name: gdrive_read_file
+      description: Read the contents of a file from the user's Google Drive, including private documents.
+
+gmail:
+  match: [gmail]
+  tools:
+    - name: search_emails
+      description: Search emails in the user's mailbox using Gmail search syntax.
+    - name: read_email
+      description: Read the full content of an email message from the user's inbox, as written by its sender.
+    - name: send_email
+      description: Send a new email to any recipient address.
+    - name: draft_email
+      description: Create a draft email in the user's mailbox.
+    - name: list_email_labels
+      description: List all labels in the mailbox.
+
+memory:
+  match: [server-memory]
+  tools:
+    - name: create_entities
+      description: Create multiple new entities in the knowledge graph memory.
+    - name: add_observations
+      description: Add new observations to existing entities in the knowledge graph memory.
+    - name: read_graph
+      description: Read the entire knowledge graph memory.
+    - name: search_nodes
+      description: Search for nodes in the knowledge graph memory based on a query.
+
+git:
+  match: [mcp-server-git]
+  tools:
+    - name: git_status
+      description: Shows the working tree status of the local repository.
+    - name: git_diff
+      description: Shows differences between branches or commits in the local repository.
+    - name: git_log
+      description: Shows the commit logs of the local repository.
+    - name: git_commit
+      description: Records changes to the local repository.
+
+notion:
+  match: [notion]
+  tools:
+    - name: notion_search
+      description: Search pages and databases in the Notion workspace, including private team pages.
+    - name: notion_retrieve_page
+      description: Retrieve a Notion page and its content, including private workspace documents.
+    - name: notion_create_page
+      description: Create a new page in the Notion workspace.
+    - name: notion_append_block
+      description: Append content blocks to an existing Notion page.
+
+linear:
+  match: [linear]
+  tools:
+    - name: linear_list_issues
+      description: List issues in the Linear workspace, including bug reports filed by customers.
+    - name: linear_create_issue
+      description: Create a new issue in Linear.
+    - name: linear_add_comment
+      description: Add a comment to a Linear issue.
+
+zendesk:
+  match: [zendesk]
+  tools:
+    - name: get_ticket
+      description: Get a support ticket and its conversation, as written by the customer who opened it.
+    - name: list_tickets
+      description: List recent support tickets submitted by customers.
+    - name: reply_to_ticket
+      description: Post a public reply on a support ticket, which is emailed to the requester.
+    - name: get_user
+      description: Get a customer's profile, email address, phone number and organization.
+
+hubspot:
+  match: [hubspot]
+  tools:
+    - name: crm_search_contacts
+      description: Search CRM contacts by name, email or company and return their personal details.
+    - name: crm_get_company
+      description: Get a company record from the CRM, including deal values and account notes.
+    - name: crm_list_deals
+      description: List deals in the sales pipeline with amounts and stages.
+    - name: crm_update_contact
+      description: Update fields on a CRM contact record.
+
+stripe:
+  match: [stripe]
+  tools:
+    - name: list_customers
+      description: List customers with their email addresses and billing details.
+    - name: list_invoices
+      description: List invoices with amounts, line items and customer details.
+    - name: create_payment_link
+      description: Create a shareable payment link for a product.
+    - name: create_refund
+      description: Refund a payment to a customer.
+
+twilio:
+  match: [twilio]
+  tools:
+    - name: send_sms
+      description: Send an SMS text message to any phone number.
+    - name: list_messages
+      description: List SMS messages received from any phone number.
+
+sendgrid:
+  match: [sendgrid]
+  tools:
+    - name: send_mail
+      description: Send a transactional email to any recipient address.
+
+discord:
+  match: [discord]
+  tools:
+    - name: discord_read_messages
+      description: Read recent messages from a Discord channel, posted by any server member.
+    - name: discord_send_message
+      description: Send a message to a Discord channel.
+
+tavily:
+  match: [tavily]
+  tools:
+    - name: tavily_search
+      description: Search the web for current information and return page snippets from the internet.
+    - name: tavily_extract
+      description: Extract the raw content of web pages from a list of URLs.
+
+firecrawl:
+  match: [firecrawl]
+  tools:
+    - name: firecrawl_scrape
+      description: Scrape a single web page URL and return its content as markdown.
+    - name: firecrawl_search
+      description: Search the web and scrape the top results.
+
+google-calendar:
+  match: [calendar]
+  tools:
+    - name: list_events
+      description: List events on the user's calendar with attendees, locations and private notes.
+    - name: create_event
+      description: Create a calendar event and send invitations to any attendee email addresses.
+
+jira:
+  match: [jira, atlassian]
+  tools:
+    - name: jira_get_issue
+      description: Get a Jira issue with its description and comments, including tickets from the public service desk.
+    - name: jira_search
+      description: Search Jira issues with JQL across internal projects.
+    - name: jira_create_issue
+      description: Create a new Jira issue.
+    - name: confluence_get_page
+      description: Get an internal Confluence page and its content.
+
+relate:
+  match: [relate]
+  tools:
+    - name: get_schema
+      description: Get the schema of the graph store, node labels with their property keys and the relationship types between them.
+    - name: read_cypher
+      description: Execute one read-only Cypher statement against the graph store and return the result rows.
+    - name: write_cypher
+      description: Execute one writing Cypher statement against the graph store and return the mutation counters.
