@@ -1,0 +1,22 @@
+{
+  "servers": {
+    "team-graph": {
+      "probed_at": "2026-11-28T08:40:30Z",
+      "command": "relate serve --mcp stdio --database ./team-graph.rl",
+      "tools": [
+        {
+          "name": "write_cypher",
+          "description": "Execute one writing Cypher statement (CREATE, MERGE, SET, DELETE, \u2026). `parameters` is passed as the statement's parameters; an object with a `rows` array feeds the statement's `$rows` parameter. Returns the mutation counters."
+        },
+        {
+          "name": "read_cypher",
+          "description": "Execute one read-only Cypher statement. Returns the result's rows. Write and schema (DDL) statements are rejected."
+        },
+        {
+          "name": "get_schema",
+          "description": "Get the schema of the graph store: node labels with their property keys and inferred types, and the relationship types between them. `sample_size` bounds how many nodes and relationships are examined per label (larger is slower but more accurate; -1 examines all)."
+        }
+      ]
+    }
+  }
+}

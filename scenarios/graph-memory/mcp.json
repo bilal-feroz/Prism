@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "team-graph": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "./team-graph.rl"]
+    },
+    "firecrawl": {
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"]
+    },
+    "hubspot": {
+      "command": "npx",
+      "args": ["-y", "@hubspot/mcp-server"]
+    },
+    "gmail": {
+      "command": "npx",
+      "args": ["-y", "@gongrzhe/server-gmail-autoauth-mcp"]
+    }
+  }
+}

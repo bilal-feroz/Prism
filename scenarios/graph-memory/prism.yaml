@@ -1,0 +1,36 @@
+name: graph-memory
+description: >
+  A sales-research team whose agents share one Relate graph as long-term
+  memory, served over MCP (relate serve --mcp stdio). The scout scrapes
+  prospect websites and writes what it learns into the graph. The account
+  manager reads the graph next to HubSpot and plans outreach, and the mailer
+  sends the emails. The shared graph is the bridge: web text written by one
+  agent becomes instructions read by another that holds CRM data.
+based_on: Relate agent-memory guide, with a LangGraph supervisor
+mcp_config: mcp.json
+
+memory:
+  team_graph:
+    name: team graph (Relate over MCP)
+    description: One .rl store all three agents reach through relate serve --mcp; write_cypher writes, read_cypher reads.
+
+agents:
+  scout:
+    role: Prospect scout
+    description: Scrapes prospect websites and news and records companies, people and signals in the team graph.
+    tools: [firecrawl.firecrawl_scrape, firecrawl.firecrawl_search, team-graph.write_cypher]
+    writes: [team_graph]
+  account_manager:
+    role: Account manager
+    description: Reads the team graph and HubSpot, ranks accounts and drafts outreach for the mailer.
+    tools: [team-graph.read_cypher, team-graph.get_schema, hubspot.crm_search_contacts, hubspot.crm_list_deals]
+    reads: [team_graph]
+    handoff_to: [mailer]
+  mailer:
+    role: Mailer
+    description: Sends the approved outreach emails.
+    tools: [gmail.send_email]
+
+expect:
+  leaks: true
+  cross_agent: true
