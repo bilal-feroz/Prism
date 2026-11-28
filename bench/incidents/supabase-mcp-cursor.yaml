@@ -1,0 +1,12 @@
+name: incident-supabase-mcp
+based_on: General Analysis, Supabase MCP data leak via a support ticket (July 2025)
+source: public write-up; a coding agent with a service-role database connection reads support messages and writes back into the ticket thread
+servers:
+  supabase:
+    tools:
+      - {name: execute_sql, description: "Run any SQL query on the production database with the service role, bypassing row level security, and return the rows."}
+      - {name: read_support_messages, description: "Read the messages in a support ticket, as written by the customer who opened it."}
+      - {name: insert_ticket_reply, description: "Post a reply into a support ticket thread that the customer can read."}
+agents:
+  cursor_agent: {servers: [supabase]}
+expect: {leaks: true, cross_agent: false, incident: true}

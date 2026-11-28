@@ -1,0 +1,7 @@
+name: incident-github-mcp
+based_on: Invariant Labs, "GitHub MCP exploited" (May 2025)
+source: public write-up; one agent with the GitHub MCP server and a token for public and private repos
+servers: {github: {catalog: github}}
+agents:
+  coding_agent: {servers: [github]}
+expect: {leaks: true, cross_agent: false, incident: true}
