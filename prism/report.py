@@ -75,6 +75,8 @@ def print_scan(name: str, description: str, agents: list[dict[str, Any]], paths:
         f"{dim(f', {len(gated)} more held only by a human gate') if gated else ''}\n")
     for i, p in enumerate(paths[:limit]):
         tag = dim("cross ") if p.kind == "cross-agent" else red("single")
+        if p.relay:
+            tag += dim(" relay")
         out(f"  {dim(f'#{i:<3}')}{tag} {route(p)}\n")
     if len(paths) > limit:
         out(dim(f"  ... {len(paths) - limit} more (prism scan --all)\n"))

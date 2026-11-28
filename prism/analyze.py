@@ -18,6 +18,7 @@ class LeakPath:
     source: str
     sink: str
     hops: int
+    relay: bool = False  # found by relay_paths.cypher: passes some node twice
 
     @property
     def kind(self) -> str:
@@ -106,7 +107,11 @@ class FixPlan:
 
 
 def leak_paths(store: Store) -> list[LeakPath]:
-    return [LeakPath(**r) for r in store.query("leak_paths")]
+    """Simple leak paths (leak_paths.cypher), then relay leaks for the
+    source/sink pairs that have no simple one (relay_paths.cypher)."""
+    simple = [LeakPath(**r) for r in store.query("leak_paths")]
+    relay = [LeakPath(**r, relay=True) for r in store.query("relay_paths")]
+    return simple + relay
 
 
 def gated_paths(store: Store) -> list[dict[str, Any]]:
@@ -131,7 +136,7 @@ def agent_caps(store: Store) -> list[dict[str, Any]]:
 
 
 def count_leaks(store: Store) -> int:
-    return len(store.query("leak_paths"))
+    return len(leak_paths(store))
 
 
 # --------------------------------------------------------------------------
@@ -224,25 +229,37 @@ def greedy_cover(paths: list[LeakPath], changes: dict[str, Change]) -> list[Chan
     return plan
 
 
-def verify(store: Store, flow_ids: list[str]) -> int:
-    """Apply a cut inside a transaction, rerun the leak query, roll back."""
+def verify(store: Store, flow_ids: list[str]) -> list[LeakPath]:
+    """Apply a cut inside a transaction, rerun the leak queries, roll back.
+    Returns the leak paths that survive the cut."""
     with store.what_if():
         store.run("MATCH ()-[f:FLOW]->() WHERE f.id IN $ids SET f.cut = true", {"ids": flow_ids})
-        return count_leaks(store)
+        return leak_paths(store)
 
 
 def plan_fix(store: Store, paths: list[LeakPath] | None = None) -> FixPlan:
     paths = leak_paths(store) if paths is None else paths
     fl = flows(store)
-    changes = candidate_changes(store, paths, fl)
-    plan = exact_cover(paths, changes)
+    known = list(paths)
     method = "exact"
-    if plan is None:
-        plan, method = greedy_cover(paths, changes), "greedy"
-    cut = [f for c in plan for f in c.flows]
-    after = verify(store, cut) if paths else 0
+    plan: list[Change] = []
+    remaining: list[LeakPath] = []
+    # Cut, re-check in Relate, and add any path the cut uncovered (a relay
+    # trail can take over once the shortest one is cut). Repeat until clean.
+    for _ in range(6):
+        changes = candidate_changes(store, known, fl)
+        found = exact_cover(known, changes)
+        if found is None:
+            found, method = greedy_cover(known, changes), "greedy"
+        plan = found
+        remaining = verify(store, [f for c in plan for f in c.flows]) if known else []
+        keys = {p.key for p in known}
+        new = [p for p in remaining if p.key not in keys]
+        if not new:
+            break
+        known += new
     closes = {c.id: sum(1 for p in paths if _hits(c, p)) for c in plan}
-    return FixPlan(plan, round(sum(c.cost for c in plan), 2), len(paths), after, method, closes)
+    return FixPlan(plan, round(sum(c.cost for c in plan), 2), len(paths), len(remaining), method, closes)
 
 
 def best_single(store: Store, paths: list[LeakPath]) -> list[tuple[Change, int]]:
@@ -260,7 +277,16 @@ def greedy_in_relate(store: Store, max_steps: int = 12) -> list[dict[str, Any]]:
     with store.what_if():
         remaining = count_leaks(store)
         while remaining and len(steps) < max_steps:
-            top = store.query("edge_load")[0]
+            load = store.query("edge_load")
+            if load:
+                top = load[0]
+            else:  # only relay paths are left: count their edges instead
+                counts: dict[str, int] = {}
+                for p in leak_paths(store):
+                    for f in p.flows:
+                        counts[f] = counts.get(f, 0) + 1
+                fid = max(sorted(counts), key=lambda f: counts[f])
+                top = {"flow": fid, "paths_through": counts[fid]}
             store.run("MATCH ()-[f:FLOW {id: $id}]->() SET f.cut = true", {"id": top["flow"]})
             after = count_leaks(store)
             steps.append({**top, "remaining": after})
