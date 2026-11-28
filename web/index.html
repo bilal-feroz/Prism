@@ -58,13 +58,6 @@
           <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.6h4.6" /></svg>Reset
         </button>
       </div>
-      <div class="legend">
-        <span><i class="dot r"></i>Untrusted input</span>
-        <span><i class="dot b"></i>Private data</span>
-        <span><i class="dot g"></i>Sends out</span>
-        <span><i class="dot w"></i>All three: leak</span>
-        <span><i class="ring"></i>Human gate</span>
-      </div>
     </section>
 
     <aside class="panel glass">
@@ -86,7 +79,16 @@
       </div>
     </aside>
 
-    <footer id="engine" class="engine">Relate (WASM) starting…</footer>
+    <footer class="status">
+      <div class="legend">
+        <span><i class="dot r"></i>Untrusted input</span>
+        <span><i class="dot b"></i>Private data</span>
+        <span><i class="dot g"></i>Sends out</span>
+        <span><i class="dot w"></i>All three: leak</span>
+        <span><i class="ring"></i>Human gate</span>
+      </div>
+      <div id="engine" class="engine">Relate (WASM) starting…</div>
+    </footer>
 
     <dialog id="add-dialog" class="glass">
       <form method="dialog">
