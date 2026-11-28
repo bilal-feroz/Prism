@@ -77,7 +77,12 @@ export async function load(snapshot) {
 }
 
 // -- reads the view uses -----------------------------------------------------
-export const leakPaths = async () => run(await cypher('leak_paths'));
+// Simple leak paths, then relay leaks for pairs with no simple path (the CLI does the same).
+export const leakPaths = async () => {
+  const simple = await run(await cypher('leak_paths'));
+  const relay = (await run(await cypher('relay_paths'))).map((r) => ({ ...r, relay: true }));
+  return [...simple, ...relay];
+};
 export const gatedPaths = async () => run(await cypher('gated_paths'));
 export const edgeLoad = async () => run(await cypher('edge_load'));
 export const explainPath = async (flows) => run(await cypher('explain_path'), { flows });

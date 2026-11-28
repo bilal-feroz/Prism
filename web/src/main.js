@@ -161,7 +161,7 @@ function renderPaths() {
     `<p class="hint">Each path runs from untrusted input (red) through an agent holding private data (blue) to an outside channel. Click one to trace it.</p>` +
     state.paths
       .map((p, i) => `<div class="path ${state.selected === i ? 'on' : ''}" data-i="${i}">
-        <div class="head"><span class="num">#${i + 1}</span><span>${HOPS}${p.hops} hops · ${p.agents.length} agent${p.agents.length === 1 ? '' : 's'}</span><span class="tag ${p.trifecta_agents.length ? 'single' : ''}">${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}</span></div>
+        <div class="head"><span class="num">#${i + 1}</span><span>${HOPS}${p.hops} hops · ${p.agents.length} agent${p.agents.length === 1 ? '' : 's'}</span>${p.relay ? '<span class="tag" title="passes some node twice, e.g. back through a supervisor or shared memory">relay</span>' : ''}<span class="tag ${p.trifecta_agents.length ? 'single' : ''}">${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}</span></div>
         <div class="route">${routeHtml(p)}</div>
         ${state.selected === i ? '<div class="explain" id="explain">Asking Relate…</div>' : ''}
       </div>`)
