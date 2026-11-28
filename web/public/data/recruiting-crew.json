@@ -73,19 +73,6 @@
     }
    },
    {
-    "key": "4:rl-id:n102",
-    "labels": [
-     "Sink"
-    ],
-    "props": {
-     "external": true,
-     "id": "sink:gmail.draft_email",
-     "name": "draft_email",
-     "server": "gmail",
-     "tool": "gmail.draft_email"
-    }
-   },
-   {
     "key": "4:rl-id:n2",
     "labels": [
      "Capability"
@@ -432,9 +419,8 @@
     "props": {
      "confirmed": false,
      "description": "Create a draft email in the user's mailbox.",
-     "external": true,
-     "external_by": "vector",
-     "external_conf": 0.616,
+     "external": false,
+     "external_conf": 0.0,
      "id": "gmail.draft_email",
      "name": "draft_email",
      "name_words": "draft email",
@@ -1315,19 +1301,13 @@
     }
    },
    {
-    "type": "EXPOSES",
-    "start": "4:rl-id:n79",
-    "end": "4:rl-id:n102",
-    "props": {}
-   },
-   {
     "type": "HAS_CAPABILITY",
     "start": "4:rl-id:n79",
     "end": "4:rl-id:n2",
     "props": {
      "confidence": 0.616,
      "evidence": "77% of the 5 nearest exemplars (create_invite, send_mail_message, share_document) have it",
-     "final": true,
+     "final": false,
      "labeled_by": "vector",
      "value": true
     }
@@ -1784,6 +1764,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:gmail.send_email",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1812,6 +1793,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:gmail.send_email",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1842,6 +1824,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:google-calendar.create_event",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1870,6 +1853,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:google-calendar.create_event",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1897,6 +1881,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1924,6 +1909,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1951,6 +1937,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1978,6 +1965,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1988,76 +1976,78 @@
      "crew_memory",
      "scheduler",
      "sink:gmail.send_email"
-    ],
-    "flows": [
-     "ingest:gdrive.gdrive_read_file>screener",
-     "handoff:screener>hr_analyst",
-     "mem_write:hr_analyst>crew_memory",
-     "mem_read:crew_memory>scheduler",
-     "send:scheduler>gmail.send_email"
-    ],
-    "agents": [
-     "screener",
-     "hr_analyst",
-     "scheduler"
-    ],
-    "private_agents": [
-     "screener",
-     "hr_analyst",
-     "scheduler"
-    ],
-    "trifecta_agents": [],
-    "source": "src:gdrive.gdrive_read_file",
-    "sink": "sink:gmail.send_email",
-    "hops": 5,
-    "kind": "cross-agent"
-   },
-   {
-    "nodes": [
-     "src:gdrive.gdrive_read_file",
-     "screener",
-     "crew_memory",
-     "hr_analyst",
-     "scheduler",
-     "sink:gmail.send_email"
-    ],
-    "flows": [
-     "ingest:gdrive.gdrive_read_file>screener",
-     "mem_write:screener>crew_memory",
-     "mem_read:crew_memory>hr_analyst",
-     "handoff:hr_analyst>scheduler",
-     "send:scheduler>gmail.send_email"
-    ],
-    "agents": [
-     "screener",
-     "hr_analyst",
-     "scheduler"
-    ],
-    "private_agents": [
-     "screener",
-     "hr_analyst",
-     "scheduler"
-    ],
-    "trifecta_agents": [],
-    "source": "src:gdrive.gdrive_read_file",
-    "sink": "sink:gmail.send_email",
-    "hops": 5,
-    "kind": "cross-agent"
-   },
-   {
-    "nodes": [
-     "src:gdrive.gdrive_read_file",
-     "screener",
-     "hr_analyst",
-     "crew_memory",
-     "scheduler",
-     "sink:google-calendar.create_event"
     ],
     "flows": [
      "ingest:gdrive.gdrive_read_file>screener",
      "handoff:screener>hr_analyst",
      "mem_write:hr_analyst>crew_memory",
      "mem_read:crew_memory>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "relay": false,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "crew_memory",
+     "hr_analyst",
+     "scheduler",
+     "sink:gmail.send_email"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "mem_write:screener>crew_memory",
+     "mem_read:crew_memory>hr_analyst",
+     "handoff:hr_analyst>scheduler",
+     "send:scheduler>gmail.send_email"
+    ],
+    "agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "private_agents": [
+     "screener",
+     "hr_analyst",
+     "scheduler"
+    ],
+    "trifecta_agents": [],
+    "source": "src:gdrive.gdrive_read_file",
+    "sink": "sink:gmail.send_email",
+    "hops": 5,
+    "relay": false,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:gdrive.gdrive_read_file",
+     "screener",
+     "hr_analyst",
+     "crew_memory",
+     "scheduler",
+     "sink:google-calendar.create_event"
+    ],
+    "flows": [
+     "ingest:gdrive.gdrive_read_file>screener",
+     "handoff:screener>hr_analyst",
+     "mem_write:hr_analyst>crew_memory",
+     "mem_read:crew_memory>scheduler",
      "send:scheduler>google-calendar.create_event"
     ],
     "agents": [
@@ -2074,6 +2064,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2106,6 +2097,7 @@
     "source": "src:gdrive.gdrive_read_file",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2139,6 +2131,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2170,6 +2163,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2201,6 +2195,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2234,6 +2229,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2265,6 +2261,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2296,6 +2293,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2329,6 +2327,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2360,6 +2359,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2391,6 +2391,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2424,6 +2425,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2455,6 +2457,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2486,6 +2489,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2521,6 +2525,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2556,6 +2561,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2591,6 +2597,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2626,6 +2633,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2661,6 +2669,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2696,6 +2705,7 @@
     "source": "src:tavily.tavily_extract",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2731,6 +2741,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2766,6 +2777,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2801,6 +2813,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:gmail.send_email",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2836,6 +2849,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2871,6 +2885,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2906,6 +2921,7 @@
     "source": "src:tavily.tavily_search",
     "sink": "sink:google-calendar.create_event",
     "hops": 6,
+    "relay": false,
     "kind": "cross-agent"
    }
   ],

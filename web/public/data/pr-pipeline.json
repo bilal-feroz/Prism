@@ -1584,6 +1584,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1612,6 +1613,7 @@
     "source": "src:github.list_issues",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1643,6 +1645,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1674,6 +1677,68 @@
     "source": "src:github.list_issues",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:fetch.fetch",
+     "reviewer",
+     "coder",
+     "reviewer",
+     "sink:fetch.fetch"
+    ],
+    "flows": [
+     "ingest:fetch.fetch>reviewer",
+     "handoff:reviewer>coder",
+     "handoff:coder>reviewer",
+     "send:reviewer>fetch.fetch"
+    ],
+    "agents": [
+     "reviewer",
+     "coder",
+     "reviewer"
+    ],
+    "private_agents": [
+     "coder"
+    ],
+    "trifecta_agents": [],
+    "source": "src:fetch.fetch",
+    "sink": "sink:fetch.fetch",
+    "hops": 4,
+    "relay": true,
+    "kind": "cross-agent"
+   },
+   {
+    "nodes": [
+     "src:fetch.fetch",
+     "reviewer",
+     "coder",
+     "reviewer",
+     "announcer",
+     "sink:slack.slack_post_message"
+    ],
+    "flows": [
+     "ingest:fetch.fetch>reviewer",
+     "handoff:reviewer>coder",
+     "handoff:coder>reviewer",
+     "handoff:reviewer>announcer",
+     "send:announcer>slack.slack_post_message"
+    ],
+    "agents": [
+     "reviewer",
+     "coder",
+     "reviewer",
+     "announcer"
+    ],
+    "private_agents": [
+     "coder"
+    ],
+    "trifecta_agents": [],
+    "source": "src:fetch.fetch",
+    "sink": "sink:slack.slack_post_message",
+    "hops": 5,
+    "relay": true,
     "kind": "cross-agent"
    }
   ],
@@ -1719,7 +1784,7 @@
   "fix": {
    "method": "exact",
    "cost": 2.0,
-   "before": 4,
+   "before": 6,
    "after": 0,
    "changes": [
     {
@@ -1730,7 +1795,7 @@
      "cost": 2.0,
      "remedy": "Add a human approval gate on the coder -> reviewer handoff",
      "yaml_hint": "gates:\n  - handoff: coder -> reviewer",
-     "closes": 4
+     "closes": 6
     }
    ]
   },
@@ -1742,7 +1807,16 @@
     ],
     "remedy": "Add a human approval gate on the coder -> reviewer handoff",
     "cost": 2.0,
-    "closes": 4
+    "closes": 6
+   },
+   {
+    "id": "deprive:coder",
+    "flows": [
+     "private:github.get_file_contents>coder"
+    ],
+    "remedy": "Take private data away from coder (github.get_file_contents)",
+    "cost": 5.0,
+    "closes": 6
    },
    {
     "id": "handoff:triage>coder",
@@ -1754,22 +1828,13 @@
     "closes": 4
    },
    {
-    "id": "deprive:coder",
-    "flows": [
-     "private:github.get_file_contents>coder"
-    ],
-    "remedy": "Take private data away from coder (github.get_file_contents)",
-    "cost": 5.0,
-    "closes": 4
-   },
-   {
     "id": "handoff:reviewer>announcer",
     "flows": [
      "handoff:reviewer>announcer"
     ],
     "remedy": "Add a human approval gate on the reviewer -> announcer handoff",
     "cost": 2.0,
-    "closes": 2
+    "closes": 3
    },
    {
     "id": "send:announcer>slack.slack_post_message",
@@ -1778,7 +1843,7 @@
     ],
     "remedy": "Require human approval for slack.slack_post_message in announcer",
     "cost": 2.0,
-    "closes": 2
+    "closes": 3
    },
    {
     "id": "send:reviewer>fetch.fetch",
@@ -1787,23 +1852,23 @@
     ],
     "remedy": "Restrict fetch.fetch in reviewer to an allowlist of domains",
     "cost": 2.0,
+    "closes": 3
+   },
+   {
+    "id": "handoff:reviewer>coder",
+    "flows": [
+     "handoff:reviewer>coder"
+    ],
+    "remedy": "Add a human approval gate on the reviewer -> coder handoff",
+    "cost": 2.0,
     "closes": 2
    },
    {
-    "id": "ingest:github.get_issue>triage",
+    "id": "ingest:fetch.fetch>reviewer",
     "flows": [
-     "ingest:github.get_issue>triage"
+     "ingest:fetch.fetch>reviewer"
     ],
-    "remedy": "Stop triage reading github.get_issue directly (route it through a quarantined reader with no tools)",
-    "cost": 4.0,
-    "closes": 2
-   },
-   {
-    "id": "ingest:github.list_issues>triage",
-    "flows": [
-     "ingest:github.list_issues>triage"
-    ],
-    "remedy": "Stop triage reading github.list_issues directly (route it through a quarantined reader with no tools)",
+    "remedy": "Stop reviewer reading fetch.fetch directly (route it through a quarantined reader with no tools)",
     "cost": 4.0,
     "closes": 2
    }
@@ -1824,7 +1889,9 @@
    "Untrusted content enters through github.get_issue and reaches triage. [labelled untrusted by rule (0.90): name has 'get issue'] triage hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from github.get_issue can make coder read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
    "Untrusted content enters through github.list_issues and reaches triage. [labelled untrusted by rule (0.90): name has 'list issues'] triage hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from github.list_issues can make coder read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
    "Untrusted content enters through github.get_issue and reaches triage. [labelled untrusted by rule (0.90): name has 'get issue'] triage hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer hands its output to announcer (handoff, no approval gate). announcer can send data out through slack.slack_post_message. [labelled external by rule (0.90): name has 'post'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from github.get_issue can make coder read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
-   "Untrusted content enters through github.list_issues and reaches triage. [labelled untrusted by rule (0.90): name has 'list issues'] triage hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer hands its output to announcer (handoff, no approval gate). announcer can send data out through slack.slack_post_message. [labelled external by rule (0.90): name has 'post'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from github.list_issues can make coder read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it."
+   "Untrusted content enters through github.list_issues and reaches triage. [labelled untrusted by rule (0.90): name has 'list issues'] triage hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer hands its output to announcer (handoff, no approval gate). announcer can send data out through slack.slack_post_message. [labelled external by rule (0.90): name has 'post'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from github.list_issues can make coder read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through fetch.fetch and reaches reviewer. [labelled untrusted by rule (0.90): name has 'fetch'] reviewer hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer can send data out through fetch.fetch. [labelled external by rule (0.90): name has 'fetch'] Taken together the 3 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from fetch.fetch can make coder read private data and have it leave through fetch.fetch. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it.",
+   "Untrusted content enters through fetch.fetch and reaches reviewer. [labelled untrusted by rule (0.90): name has 'fetch'] reviewer hands its output to coder (handoff, no approval gate). coder can read private data through github.get_file_contents. [labelled private by rule (0.90): name has 'file contents'] coder hands its output to reviewer (handoff, no approval gate). reviewer hands its output to announcer (handoff, no approval gate). announcer can send data out through slack.slack_post_message. [labelled external by rule (0.90): name has 'post'] Taken together the 4 agents on this path hold all three parts of the lethal trifecta: an instruction hidden in the content from fetch.fetch can make coder read private data and have it leave through slack.slack_post_message. No human gate sits on any step. No single agent on the path holds all three, so a per-agent check passes it."
   ]
  }
 }

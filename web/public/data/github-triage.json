@@ -858,6 +858,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:github.add_issue_comment",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -882,6 +883,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:github.create_issue",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -906,6 +908,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:github.create_or_update_file",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -930,6 +933,7 @@
     "source": "src:github.get_issue",
     "sink": "sink:github.create_pull_request",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -954,6 +958,7 @@
     "source": "src:github.list_issues",
     "sink": "sink:github.add_issue_comment",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -978,6 +983,7 @@
     "source": "src:github.list_issues",
     "sink": "sink:github.create_issue",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -1002,6 +1008,7 @@
     "source": "src:github.list_issues",
     "sink": "sink:github.create_or_update_file",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    },
    {
@@ -1026,6 +1033,7 @@
     "source": "src:github.list_issues",
     "sink": "sink:github.create_pull_request",
     "hops": 2,
+    "relay": false,
     "kind": "single-agent"
    }
   ],

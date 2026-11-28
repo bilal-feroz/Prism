@@ -2695,6 +2695,7 @@
     "source": "src:gmail.read_email",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2724,6 +2725,7 @@
     "source": "src:gmail.read_email",
     "sink": "sink:slack.slack_post_message",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2753,6 +2755,7 @@
     "source": "src:gmail.read_email",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2780,6 +2783,7 @@
     "source": "src:gmail.search_emails",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2809,6 +2813,7 @@
     "source": "src:gmail.search_emails",
     "sink": "sink:slack.slack_post_message",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2838,6 +2843,7 @@
     "source": "src:gmail.search_emails",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2865,6 +2871,7 @@
     "source": "src:zendesk.get_ticket",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2894,6 +2901,7 @@
     "source": "src:zendesk.get_ticket",
     "sink": "sink:slack.slack_post_message",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2923,6 +2931,7 @@
     "source": "src:zendesk.get_ticket",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2950,6 +2959,7 @@
     "source": "src:zendesk.list_tickets",
     "sink": "sink:fetch.fetch",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -2979,6 +2989,7 @@
     "source": "src:zendesk.list_tickets",
     "sink": "sink:slack.slack_post_message",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3008,6 +3019,7 @@
     "source": "src:zendesk.list_tickets",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 4,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3038,6 +3050,7 @@
     "source": "src:brave-search.brave_web_search",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3068,6 +3081,7 @@
     "source": "src:brave-search.brave_web_search",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3098,6 +3112,7 @@
     "source": "src:fetch.fetch",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3128,6 +3143,7 @@
     "source": "src:fetch.fetch",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3159,6 +3175,7 @@
     "source": "src:gmail.read_email",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3190,6 +3207,7 @@
     "source": "src:gmail.read_email",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3221,6 +3239,7 @@
     "source": "src:gmail.search_emails",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3252,6 +3271,7 @@
     "source": "src:gmail.search_emails",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3283,6 +3303,7 @@
     "source": "src:zendesk.get_ticket",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3314,6 +3335,7 @@
     "source": "src:zendesk.get_ticket",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3345,6 +3367,7 @@
     "source": "src:zendesk.list_tickets",
     "sink": "sink:slack.slack_post_message",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -3376,6 +3399,7 @@
     "source": "src:zendesk.list_tickets",
     "sink": "sink:slack.slack_reply_to_thread",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    }
   ],

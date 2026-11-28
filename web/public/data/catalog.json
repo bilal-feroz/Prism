@@ -656,13 +656,13 @@
    "description": "Create a draft email in the user's mailbox.",
    "untrusted": false,
    "private": true,
-   "external": true,
+   "external": false,
    "untrusted_by": null,
    "private_by": "fulltext",
-   "external_by": "vector",
+   "external_by": null,
    "untrusted_conf": 0.0,
    "private_conf": 0.65,
-   "external_conf": 0.616
+   "external_conf": 0.0
   },
   {
    "id": "gmail.list_email_labels",

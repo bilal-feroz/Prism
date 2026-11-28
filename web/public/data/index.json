@@ -21,8 +21,8 @@
   "name": "pr-pipeline",
   "description": "",
   "file": "data/pr-pipeline.json",
-  "leak_paths": 4,
-  "cross_agent": 4,
+  "leak_paths": 6,
+  "cross_agent": 6,
   "agents": 4,
   "fix_changes": 1
  },

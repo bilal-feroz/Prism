@@ -416,9 +416,8 @@
     "props": {
      "confirmed": false,
      "description": "Create a draft email in the user's mailbox.",
-     "external": true,
-     "external_by": "vector",
-     "external_conf": 0.616,
+     "external": false,
+     "external_conf": 0.0,
      "id": "gmail.draft_email",
      "name": "draft_email",
      "name_words": "draft email",
@@ -687,19 +686,6 @@
      "name": "send_email",
      "server": "gmail",
      "tool": "gmail.send_email"
-    }
-   },
-   {
-    "key": "4:rl-id:n99",
-    "labels": [
-     "Sink"
-    ],
-    "props": {
-     "external": true,
-     "id": "sink:gmail.draft_email",
-     "name": "draft_email",
-     "server": "gmail",
-     "tool": "gmail.draft_email"
     }
    }
   ],
@@ -1233,7 +1219,7 @@
     "props": {
      "confidence": 0.616,
      "evidence": "77% of the 5 nearest exemplars (create_invite, send_mail_message, share_document) have it",
-     "final": true,
+     "final": false,
      "labeled_by": "vector",
      "value": true
     }
@@ -1242,12 +1228,6 @@
     "type": "EXPOSES",
     "start": "4:rl-id:n80",
     "end": "4:rl-id:n96",
-    "props": {}
-   },
-   {
-    "type": "EXPOSES",
-    "start": "4:rl-id:n80",
-    "end": "4:rl-id:n99",
     "props": {}
    },
    {
@@ -1473,6 +1453,7 @@
     "source": "src:firecrawl.firecrawl_scrape",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    },
    {
@@ -1503,6 +1484,7 @@
     "source": "src:firecrawl.firecrawl_search",
     "sink": "sink:gmail.send_email",
     "hops": 5,
+    "relay": false,
     "kind": "cross-agent"
    }
   ],
