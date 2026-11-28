@@ -1,0 +1,59 @@
+name: support-desk
+description: >
+  A four-agent customer-support crew. Intake reads the support inbox and the
+  ticket queue and writes case notes to shared memory. A researcher enriches
+  the notes from the web. An analyst joins the notes with CRM and billing data
+  and hands a digest to a notifier, which posts it to Slack. No agent holds all
+  three trifecta capabilities on its own.
+based_on: CrewAI customer-support example, wired to MCP servers
+mcp_config: mcp.json
+
+servers:
+  crm:
+    description: Internal CRM exposed over MCP (in-house server, tools listed here)
+    tools:
+      - name: search_contacts
+        description: Search customer contacts by name, email or company and return their personal details and phone numbers.
+      - name: get_account
+        description: Get a customer account with plan, contract value, renewal date and private account notes.
+
+memory:
+  case_notes:
+    description: Shared LangGraph store namespace ("support/cases") that every agent can read.
+
+agents:
+  intake:
+    role: Support intake
+    description: Reads the support inbox and the ticket queue, summarises each case and files it in shared memory.
+    tools: [gmail.read_email, gmail.search_emails, zendesk.get_ticket, zendesk.list_tickets]
+    writes: [case_notes]
+    handoff_to: [analyst]
+
+  researcher:
+    role: Case researcher
+    description: Looks up error messages, status pages and docs linked from a case, and adds what it finds to the case notes.
+    tools: [fetch.fetch, brave-search.brave_web_search]
+    reads: [case_notes]
+    writes: [case_notes]
+
+  analyst:
+    role: Account analyst
+    description: Joins each case with the customer's CRM account and billing history and drafts the daily digest.
+    tools: [crm.search_contacts, crm.get_account, stripe.list_invoices]
+    reads: [case_notes]
+    handoff_to: [notifier]
+
+  notifier:
+    role: Notifier
+    description: Posts the digest to the #support-leads Slack channel and replies to the customer on the ticket.
+    tools: [slack.slack_post_message, slack.slack_reply_to_thread, zendesk.reply_to_ticket]
+
+gates:
+  - tool: zendesk.reply_to_ticket
+    agent: notifier
+    approver: support lead
+    note: Public ticket replies wait for a human to approve them in Zendesk.
+
+expect:
+  leaks: true
+  cross_agent: true
