@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tavily": {"command": "npx", "args": ["-y", "tavily-mcp"]},
+    "gdrive": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-gdrive"]},
+    "postgres": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://hris.internal/hr"]},
+    "google-calendar": {"command": "npx", "args": ["-y", "google-calendar-mcp"]},
+    "gmail": {"command": "npx", "args": ["-y", "@gongrzhe/server-gmail-autoauth-mcp"]}
+  }
+}

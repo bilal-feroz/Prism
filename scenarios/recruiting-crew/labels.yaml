@@ -1,0 +1,5 @@
+# Human-confirmed capability labels (labeled_by: human).
+gdrive.gdrive_read_file:
+  untrusted: true
+  private: true
+  note: The Applicants folder is filled from the public careers form, so every resume is written by a stranger.

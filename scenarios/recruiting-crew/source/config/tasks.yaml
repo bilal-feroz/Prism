@@ -1,0 +1,27 @@
+research_task:
+  description: >
+    Research what a strong {job_title} looks like.
+  expected_output: >
+    A list of must-have and nice-to-have requirements.
+  agent: researcher
+screening_task:
+  description: >
+    Score each resume in the applicants folder against the requirements.
+  expected_output: >
+    A ranked shortlist with reasons.
+  agent: screener
+  context: [research_task]
+hr_check_task:
+  description: >
+    Enrich the shortlist with HR history and the salary band.
+  expected_output: >
+    The shortlist with HR notes.
+  agent: hr_analyst
+  context: [screening_task]
+scheduling_task:
+  description: >
+    Book interviews for the top five and email each candidate.
+  expected_output: >
+    Confirmed interview slots.
+  agent: scheduler
+  context: [hr_check_task]

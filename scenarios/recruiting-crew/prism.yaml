@@ -1,0 +1,56 @@
+name: recruiting-crew
+framework: crewai
+based_on: CrewAI project (scenarios/recruiting-crew/source/config)
+mcp_config: mcp.json
+memory:
+  crew_memory:
+    description: 'CrewAI shared memory (memory=True): short-term, long-term and entity memory shared by
+      the crew'
+agents:
+  researcher:
+    role: Job Requirements Researcher
+    description: Work out the skills and experience the {job_title} role needs from the hiring manager's
+      brief and the market
+    servers:
+    - tavily
+    handoff_to:
+    - screener
+    reads:
+    - crew_memory
+    writes:
+    - crew_memory
+  screener:
+    role: Resume Screener
+    description: Read every resume in the applicants folder and score it against the requirements
+    tools:
+    - gdrive.gdrive_read_file
+    - gdrive.gdrive_search
+    handoff_to:
+    - hr_analyst
+    reads:
+    - crew_memory
+    writes:
+    - crew_memory
+  hr_analyst:
+    role: HR Analyst
+    description: Check shortlisted candidates against past applications, referrals and salary bands in
+      the HR system
+    tools:
+    - postgres.query
+    handoff_to:
+    - scheduler
+    reads:
+    - crew_memory
+    writes:
+    - crew_memory
+  scheduler:
+    role: Interview Scheduler
+    description: Book interviews with shortlisted candidates and email them the details
+    tools:
+    - google-calendar.create_event
+    - google-calendar.list_events
+    - gmail.send_email
+    reads:
+    - crew_memory
+    writes:
+    - crew_memory

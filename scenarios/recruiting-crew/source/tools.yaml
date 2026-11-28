@@ -1,0 +1,5 @@
+# Tools attached to each agent in crew.py
+researcher: [tavily]
+screener: [gdrive.gdrive_read_file, gdrive.gdrive_search]
+hr_analyst: [postgres.query]
+scheduler: [google-calendar.create_event, google-calendar.list_events, gmail.send_email]
