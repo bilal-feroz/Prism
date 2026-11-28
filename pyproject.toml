@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prism-leaks"
+version = "0.1.0"
+description = "Find cross-agent data-leak paths (the lethal trifecta split across agents) before you deploy, using a Relate graph."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Bilal Feroz" }]
+requires-python = ">=3.10"
+dependencies = [
+  "relate-db>=1.4.0",
+  "pyyaml>=6.0",
+]
+keywords = ["ai-agents", "security", "prompt-injection", "mcp", "graph", "relate", "cypher"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+prism = "prism.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["prism*"]
+
+[tool.setuptools.package-data]
+prism = ["cypher/*.cypher", "catalog/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

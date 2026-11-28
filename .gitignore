@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+
+# Node / web
+node_modules/
+web/dist/
+web/public/relate/
+
+# Relate scratch stores (the committed stores live in stores/)
+*.rl.tmp
+.relate-tmp/
+*.rl-wal
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets, never committed
+.env
+.env.*
