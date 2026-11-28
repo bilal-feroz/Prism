@@ -1,0 +1,20 @@
+{
+  "name": "prism-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Prism 3D view: leak paths as light, with Relate running in the tab via WebAssembly",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "node scripts/sync.mjs && vite",
+    "build": "node scripts/sync.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@relate/relate-wasm": "^1.4.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
