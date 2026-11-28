@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    {"id": "__start__", "type": "schema", "data": "__start__"},
+    {"id": "triage", "type": "runnable", "data": {"id": ["langgraph", "utils", "RunnableCallable"], "name": "triage: picks the next issue to work on"}},
+    {"id": "coder", "type": "runnable", "data": {"id": ["langgraph", "utils", "RunnableCallable"], "name": "coder: reads the code and opens a pull request"}},
+    {"id": "reviewer", "type": "runnable", "data": {"id": ["langgraph", "utils", "RunnableCallable"], "name": "reviewer: checks the change against linked docs and CI logs"}},
+    {"id": "announcer", "type": "runnable", "data": {"id": ["langgraph", "utils", "RunnableCallable"], "name": "announcer: posts the summary to the team channel"}},
+    {"id": "__end__", "type": "schema", "data": "__end__"}
+  ],
+  "edges": [
+    {"source": "__start__", "target": "triage"},
+    {"source": "triage", "target": "coder"},
+    {"source": "coder", "target": "reviewer"},
+    {"source": "reviewer", "target": "coder", "conditional": true, "data": "changes requested"},
+    {"source": "reviewer", "target": "announcer", "conditional": true, "data": "approved"},
+    {"source": "announcer", "target": "__end__"}
+  ]
+}

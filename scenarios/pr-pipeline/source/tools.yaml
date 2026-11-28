@@ -1,0 +1,5 @@
+# Which MCP tools each LangGraph node is bound to (from the node functions).
+triage: [github.list_issues, github.get_issue]
+coder: [github.get_file_contents, github.search_code, github.create_or_update_file, github.create_pull_request]
+reviewer: [github.list_commits, fetch.fetch]
+announcer: [slack.slack_post_message]

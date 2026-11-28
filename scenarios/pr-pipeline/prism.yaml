@@ -1,0 +1,37 @@
+name: pr-pipeline
+framework: langgraph
+based_on: LangGraph graph export (graph.json)
+mcp_config: mcp.json
+agents:
+  triage:
+    role: triage
+    description: 'triage: picks the next issue to work on'
+    tools:
+    - github.list_issues
+    - github.get_issue
+    handoff_to:
+    - coder
+  coder:
+    role: coder
+    description: 'coder: reads the code and opens a pull request'
+    tools:
+    - github.get_file_contents
+    - github.search_code
+    - github.create_or_update_file
+    - github.create_pull_request
+    handoff_to:
+    - reviewer
+  reviewer:
+    role: reviewer
+    description: 'reviewer: checks the change against linked docs and CI logs'
+    tools:
+    - github.list_commits
+    - fetch.fetch
+    handoff_to:
+    - coder
+    - announcer
+  announcer:
+    role: announcer
+    description: 'announcer: posts the summary to the team channel'
+    tools:
+    - slack.slack_post_message

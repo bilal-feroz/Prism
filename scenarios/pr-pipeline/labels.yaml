@@ -1,0 +1,7 @@
+# Human-confirmed capability labels (labeled_by: human).
+github.create_or_update_file:
+  external: false
+  note: The token can only push to the private monorepo; a commit there does not leave the company.
+github.create_pull_request:
+  external: false
+  note: Pull requests are opened in the same private monorepo.
