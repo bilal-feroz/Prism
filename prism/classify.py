@@ -59,6 +59,9 @@ NAME_RULES: dict[str, list[tuple[str, ...]]] = {
         ("share",), ("invite",), ("create", "issue"), ("comment",), ("pull", "request"),
         ("push",), ("create", "event"), ("forward",), ("notify",), ("fetch",), ("navigate",),
         ("upload",), ("create", "update", "file"),
+        # Rendering content from a URL the model picks is an outbound request:
+        # the markdown-image / link-unfurl exfiltration channel.
+        ("render", "image"), ("render", "html"), ("render", "link"), ("render", "markdown"), ("load", "image"),
     ],
 }
 
@@ -71,6 +74,10 @@ NAME_EXCEPTIONS: dict[str, list[tuple[str, ...]]] = {
 # ...except for words that always mean an outbound request (a fetch of a URL
 # the model chooses can carry data out in its query string).
 EXCEPTION_OVERRIDES = {("fetch",), ("navigate",)}
+
+# Name words that rule a capability out unless a rule or full-text match says
+# otherwise: a vector vote alone cannot make a drafting tool a sending tool.
+VECTOR_VETO: dict[str, set[str]] = {"external": {"draft", "drafts"}}
 
 # -- stage 2: full-text queries ------------------------------------------------
 # Run through the tool_text FULLTEXT INDEX. Each hit is one piece of evidence.
@@ -91,6 +98,7 @@ FULLTEXT_QUERIES: dict[str, list[str]] = {
         "send", "post AND message", "reply", "publish", "emailed", "invitations",
         "any AND recipient", "any AND phone", "push AND commit", "arbitrary AND query",
         "webhook", "upload", "share", "public AND reply", "may AND public",
+        "remote AND url", "images AND url", "link AND url",
     ],
 }
 
@@ -225,6 +233,8 @@ def classify(store: Store, human: dict[str, dict[str, Any]] | None = None) -> di
                 d.evidence.append(Evidence(cap, "human", 1.0, str(note), value=val))
                 continue
             ev = [e for e in d.evidence if e.capability == cap and e.labeled_by != "human"]
+            if VECTOR_VETO.get(cap, set()) & set(words(t["name"])):
+                ev = [e for e in ev if e.labeled_by != "vector"]
             disbelief = 1.0
             for e in ev:
                 disbelief *= 1.0 - e.confidence
