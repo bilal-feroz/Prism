@@ -5,40 +5,69 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Prism · leak paths across agents, as light</title>
     <meta name="description" content="Prism finds data-leak paths that run across AI agents before you deploy, and shows each one as light turning white. Relate runs in this tab." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3z' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%233d7bff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 4 37 34H3z' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   </head>
   <body>
     <div id="stage"></div>
 
     <header class="top">
       <div class="brand">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3z" /></svg>
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="mark-g" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#3d7bff" />
+              <stop offset="0.55" stop-color="#7a5cff" />
+              <stop offset="1" stop-color="#c04dff" />
+            </linearGradient>
+            <linearGradient id="mark-f" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7a8cff" stop-opacity="0.35" />
+              <stop offset="1" stop-color="#3d2bff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M20 5 36 33H4z" fill="url(#mark-f)" stroke="url(#mark-g)" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M20 13 28.5 28H11.5z" fill="none" stroke="#dfe4ff" stroke-opacity="0.55" stroke-width="1.2" stroke-linejoin="round" />
+        </svg>
         <div>
           <h1>Prism</h1>
           <p class="tagline">No single agent has all three. The chain does.</p>
         </div>
       </div>
-      <label class="scenario">
-        <span>System</span>
-        <select id="scenario"></select>
+      <label class="scope glass">
+        <span>Scope:</span>
+        <select id="scenario" aria-label="System to analyse"></select>
       </label>
     </header>
 
-    <section class="hud" aria-live="polite">
-      <div class="count"><span id="count">–</span><small id="count-label">leak paths</small></div>
+    <div id="toast" class="toast glass" hidden><i class="pulse"></i><span id="toast-text"></span></div>
+
+    <section class="hud glass" aria-live="polite">
+      <div class="count"><span id="count">–</span><small id="count-label">Leak Paths</small></div>
       <p id="count-sub" class="sub">Loading Relate…</p>
       <p id="scenario-desc" class="desc"></p>
       <div class="actions">
-        <button id="btn-inject" title="Send a prompt injection down every leak path">Inject</button>
-        <button id="btn-fix" class="primary" title="Apply the minimum cut in this tab">Apply fix</button>
-        <button id="btn-add" title="Give an agent another MCP server">Add server</button>
-        <button id="btn-reset" class="ghost" title="Undo every change made in this tab">Reset</button>
+        <button id="btn-inject" disabled class="primary" title="Send a prompt injection down every leak path">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" /></svg>Inject
+        </button>
+        <button id="btn-fix" disabled title="Apply the minimum cut in this tab">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z" /></svg>Apply Fix
+        </button>
+        <button id="btn-add" disabled title="Give an agent another MCP server">
+          <svg viewBox="0 0 24 24"><path d="M12 3 3 7.5 12 12l9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" /></svg>Add Server
+        </button>
+        <button id="btn-reset" disabled title="Undo every change made in this tab">
+          <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.6h4.6" /></svg>Reset
+        </button>
+      </div>
+      <div class="legend">
+        <span><i class="dot r"></i>Untrusted input</span>
+        <span><i class="dot b"></i>Private data</span>
+        <span><i class="dot g"></i>Sends out</span>
+        <span><i class="dot w"></i>All three: leak</span>
+        <span><i class="ring"></i>Human gate</span>
       </div>
     </section>
-    <div id="toast" class="toast" hidden></div>
 
-    <aside class="panel">
+    <aside class="panel glass">
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="paths" class="on">Paths</button>
         <button role="tab" data-tab="fix">Fix</button>
@@ -52,23 +81,14 @@
         <p class="hint">Every query here runs on Relate in this tab (WebAssembly), on the graph the CLI built.</p>
         <div class="chips" id="cypher-examples"></div>
         <textarea id="cypher-input" spellcheck="false"></textarea>
-        <div class="row"><button id="cypher-run">Run</button><span id="cypher-meta" class="meta"></span></div>
+        <div class="row"><button id="cypher-run" class="primary">Run</button><span id="cypher-meta" class="meta"></span></div>
         <div id="cypher-out" class="out"></div>
       </div>
     </aside>
 
-    <footer class="status">
-      <div class="legend">
-        <span><i class="dot r"></i>untrusted input</span>
-        <span><i class="dot b"></i>private data</span>
-        <span><i class="dot g"></i>sends out</span>
-        <span><i class="dot w"></i>all three: a leak</span>
-        <span><i class="ring"></i>human gate</span>
-      </div>
-      <div id="engine" class="engine">Relate (WASM) starting…</div>
-    </footer>
+    <footer id="engine" class="engine">Relate (WASM) starting…</footer>
 
-    <dialog id="add-dialog">
+    <dialog id="add-dialog" class="glass">
       <form method="dialog">
         <h2>Add an MCP server</h2>
         <p class="hint">The tools and their labels come from Prism's classifier. Relate derives the flows again in this tab and recounts.</p>
@@ -76,7 +96,7 @@
         <label>Give it to <select id="add-agent"></select></label>
         <ul id="add-tools" class="tools"></ul>
         <div class="row end">
-          <button value="cancel" class="ghost">Cancel</button>
+          <button value="cancel">Cancel</button>
           <button id="add-confirm" value="ok" class="primary">Add</button>
         </div>
       </form>
