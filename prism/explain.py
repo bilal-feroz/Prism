@@ -49,7 +49,7 @@ def explain(store: Store, path: LeakPath) -> dict[str, Any]:
             )
         if s["kind"] in ("ingest", "seed", "handoff", "mem_read") and s["to"] in priv and priv[s["to"]]:
             tools = ", ".join(p["tool"] for p in priv[s["to"]])
-            note = _label_note([{**l, "capability": "private"} for l in priv[s["to"]][0]["labels"]], "private")
+            note = _label_note([{**l, "capability": "private"} for p in priv[s["to"]] for l in p["labels"]], "private")
             lines.append(f"{s['to']} can read private data through {tools}. [{note}]")
     who = "one agent" if path.kind == "single-agent" else f"{len(path.agents)} agents"
     tail = (

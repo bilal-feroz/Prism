@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -26,8 +27,10 @@ def costs_for(sc: Scenario) -> dict[str, float]:
 
 def write_structure(store: Store, sc: Scenario) -> None:
     store.run(
-        "CREATE (:Scenario {name: $name, description: $description, built_by: $by})",
-        {"name": sc.name, "description": sc.description, "by": f"prism {__version__}"},
+        "CREATE (:Scenario {name: $name, description: $description, built_by: $by, "
+        "based_on: $based_on, costs_json: $costs})",
+        {"name": sc.name, "description": sc.description, "by": f"prism {__version__}",
+         "based_on": str(sc.meta.get("based_on", "")), "costs": json.dumps(costs_for(sc), sort_keys=True)},
     )
     store.run(
         "UNWIND $rows AS r CREATE (:MCPServer {id: r.id, name: r.id, command: r.command, "
@@ -50,10 +53,11 @@ def write_structure(store: Store, sc: Scenario) -> None:
     )
     store.run(
         "UNWIND $rows AS r CREATE (:Agent {id: r.id, name: r.name, role: r.role, "
-        "description: r.description, framework: r.framework})",
+        "description: r.description, framework: r.framework, ord: r.ord})",
         {"rows": [
-            {"id": a.id, "name": a.name, "role": a.role, "description": a.description, "framework": a.framework}
-            for a in sc.agents.values()
+            {"id": a.id, "name": a.name, "role": a.role, "description": a.description,
+             "framework": a.framework, "ord": i}
+            for i, a in enumerate(sc.agents.values())
         ]},
     )
     store.run(
@@ -126,5 +130,10 @@ def build(sc: Scenario, path: str | Path = ":memory:") -> BuildResult:
 
 
 def describe(store: Store) -> dict[str, Any]:
-    sc = store.run("MATCH (s:Scenario) RETURN s.name AS name, s.description AS description")
-    return sc[0] if sc else {"name": Path(store.path).stem, "description": ""}
+    sc = store.run("MATCH (s:Scenario) RETURN s.name AS name, s.description AS description, "
+                   "s.based_on AS based_on, s.costs_json AS costs_json")
+    if not sc:
+        return {"name": Path(store.path).stem, "description": "", "based_on": "", "costs": {}}
+    out = dict(sc[0])
+    out["costs"] = json.loads(out.pop("costs_json") or "{}")
+    return out

@@ -126,7 +126,7 @@ def flows(store: Store) -> dict[str, Flow]:
 def agent_caps(store: Store) -> list[dict[str, Any]]:
     return store.run(
         "MATCH (a:Agent) RETURN a.id AS id, a.name AS name, a.role AS role, a.untrusted AS untrusted, "
-        "a.private AS private, a.external AS external, a.trifecta AS trifecta ORDER BY a.id"
+        "a.private AS private, a.external AS external, a.trifecta AS trifecta ORDER BY a.ord, a.id"
     )
 
 
