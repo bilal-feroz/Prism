@@ -30,11 +30,11 @@ def _reader(stream, q: "queue.Queue[str | None]") -> None:
 
 
 def list_tools(command: str, args: list[str], env: dict[str, str] | None = None,
-               timeout: float = 30.0) -> list[dict[str, str]]:
+               timeout: float = 30.0, cwd: Path | None = None) -> list[dict[str, str]]:
     exe = shutil.which(command) or command
     proc = subprocess.Popen(
         [exe, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, encoding="utf-8", env={**os.environ, **(env or {})},
+        text=True, encoding="utf-8", env={**os.environ, **(env or {})}, cwd=cwd,
     )
     q: "queue.Queue[str | None]" = queue.Queue()
     threading.Thread(target=_reader, args=(proc.stdout, q), daemon=True).start()
@@ -109,7 +109,7 @@ def probe_scenario(root: Path, only: str | None = None, timeout: float = 30.0) -
                 continue
             try:
                 tools = list_tools(spec["command"], [str(a) for a in spec.get("args", [])],
-                                   {k: str(v) for k, v in (spec.get("env") or {}).items()}, timeout)
+                                   {k: str(v) for k, v in (spec.get("env") or {}).items()}, timeout, cwd=root)
             except (ProbeError, OSError) as e:
                 report[key] = f"failed: {e}"
                 continue
