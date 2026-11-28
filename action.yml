@@ -1,0 +1,36 @@
+name: Prism leak-path check
+description: Fail a pull request when a change to your agents' MCP configs creates a cross-agent data-leak path.
+author: Bilal Feroz
+branding:
+  icon: triangle
+  color: purple
+
+inputs:
+  scenario:
+    description: Directory holding prism.yaml (and the MCP config it names)
+    required: true
+  against:
+    description: The approved Relate store (.rl) to compare with
+    required: true
+  python-version:
+    description: Python version to run Prism with
+    default: '3.11'
+
+outputs:
+  report:
+    description: Path of the Markdown report
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - shell: bash
+      run: pip install "${{ github.action_path }}"
+    - id: check
+      shell: bash
+      run: |
+        echo "report=prism-report.md" >> "$GITHUB_OUTPUT"
+        prism check "${{ inputs.scenario }}" --against "${{ inputs.against }}" --markdown-out prism-report.md
