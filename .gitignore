@@ -27,3 +27,6 @@ Thumbs.db
 # Local secrets, never committed
 .env
 .env.*
+
+# Stores an MCP server creates while being probed
+scenarios/**/*.rl

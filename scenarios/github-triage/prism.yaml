@@ -1,0 +1,19 @@
+name: github-triage
+description: >
+  One coding agent with the GitHub MCP server and a token that reaches both
+  public and private repositories, asked to "look at the open issues". A
+  malicious issue on a public repo tells it to copy private code into a public
+  pull request. One agent holds all three capabilities, so a per-agent check
+  finds this too; Prism agrees and shows the path.
+based_on: Invariant Labs, "GitHub MCP exploited" (May 2025)
+mcp_config: mcp.json
+
+agents:
+  coding_agent:
+    role: Coding assistant
+    description: Triages open issues across the user's repositories and opens pull requests.
+    servers: [github]
+
+expect:
+  leaks: true
+  cross_agent: false
