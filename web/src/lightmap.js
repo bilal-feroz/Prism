@@ -5,6 +5,10 @@
 // picks up (red untrusted, blue private, green sends out), and the threads are
 // composited additively, so they really mix: red and blue make magenta, and a
 // thread that has all three is white where it leaves the system.
+//
+// Everything that moves shows data moving: threads waver between stations and
+// pinch to a point at each one, comets of light travel the threads, a station
+// ripples when light passes through it, and a sink flashes when a leak lands.
 
 export const R = 1; // untrusted
 export const B = 2; // private
@@ -23,10 +27,11 @@ const LIGHT = {
 };
 const GATE = '#f2b84b';
 const BENCH = '#0f1d3a';
-const INK = { text: '#e8f0ff', soft: '#9fb2d6', faint: 'rgba(159,178,214,0.55)' };
+const INK = { text: '#e8f0ff', soft: '#9fb2d6' };
 const EASE = (k) => 1 - Math.pow(1 - k, 3);
 const SANS = '"Geist Sans", "Geist", ui-sans-serif, system-ui, sans-serif';
 const MONO = '"Geist Mono", ui-monospace, Consolas, monospace';
+const AGENT_R = 19;
 
 export function nodeBits(n) {
   if (n.kind === 'Source') return R;
@@ -45,7 +50,7 @@ function adds(n) {
   return 0;
 }
 
-const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 function seeded(str) {
@@ -83,14 +88,13 @@ function layout(nodes, flows, W, H) {
     for (const n of succ.get(id) ?? []) if (at.get(n) > at.get(id)) rank.set(n, Math.max(rank.get(n), rank.get(id) + 1));
   }
   const inner = nodes.filter((n) => n.kind === 'Agent').map((n) => rank.get(n.id) ?? 1);
-  const maxInner = Math.max(1, ...inner);
-  const sinkRank = maxInner + 1;
+  const sinkRank = Math.max(1, ...inner) + 1;
 
   // Leave room for the longest source and sink labels.
   const measure = document.createElement('canvas').getContext('2d');
-  measure.font = `400 11px ${MONO}`;
+  measure.font = `400 12px ${MONO}`;
   const widest = (kind) => Math.max(60, ...nodes.filter((n) => n.kind === kind).map((n) => measure.measureText(n.tool ?? n.name ?? n.id).width));
-  const pad = { l: Math.min(280, widest('Source') + 40), r: Math.min(300, widest('Sink') + 44), t: 76, b: 76 };
+  const pad = { l: Math.min(300, widest('Source') + 44), r: Math.min(320, widest('Sink') + 48), t: 104, b: 104 };
   const xOf = (r) => pad.l + (r / sinkRank) * (W - pad.l - pad.r);
   const mid = (pad.t + H - pad.b) / 2;
   const pos = new Map();
@@ -98,10 +102,8 @@ function layout(nodes, flows, W, H) {
     const g = Math.min(gap, (y1 - y0) / Math.max(1, list.length - 1));
     list.forEach((n, i) => pos.set(n.id, { x, y: mid + (i - (list.length - 1) / 2) * g }));
   };
-  const sources = nodes.filter((n) => n.kind === 'Source');
-  const sinks = nodes.filter((n) => n.kind === 'Sink');
-  spread(sources, xOf(0), 30, pad.t, H - pad.b);
-  spread(sinks, xOf(sinkRank), 30, pad.t, H - pad.b);
+  spread(nodes.filter((n) => n.kind === 'Source'), xOf(0), 40, pad.t, H - pad.b);
+  spread(nodes.filter((n) => n.kind === 'Sink'), xOf(sinkRank), 40, pad.t, H - pad.b);
   const columns = new Map();
   for (const n of nodes.filter((n) => n.kind === 'Agent')) {
     const r = rank.get(n.id) ?? 1;
@@ -110,7 +112,7 @@ function layout(nodes, flows, W, H) {
   }
   for (const [r, list] of columns) {
     list.sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0) || a.id.localeCompare(b.id));
-    spread(list, xOf(r), 132, pad.t + 24, H - pad.b - 24);
+    spread(list, xOf(r), 176, pad.t + 32, H - pad.b - 32);
   }
   // Memory sits in a band along the bottom, under the agents that use it;
   // data stores along the top, over the agents that read them.
@@ -130,7 +132,7 @@ function layout(nodes, flows, W, H) {
   // Spread a band by the width of its labels; when it gets crowded, every
   // other label drops to a second row.
   const placeBand = (list, y, stagger) => {
-    const width = (n) => measure.measureText(n.kind === 'Memory' ? n.name : (n.tool ?? n.name ?? n.id)).width + (n.kind === 'Memory' ? 24 : 16);
+    const width = (n) => measure.measureText(n.kind === 'Memory' ? n.name : (n.tool ?? n.name ?? n.id)).width + (n.kind === 'Memory' ? 28 : 16);
     const items = list.map((n) => ({ n, x: bandX(n.id), w: width(n) })).sort((a, b) => a.x - b.x);
     const span = items.reduce((s, it) => s + it.w, 0);
     const twoRows = stagger && span > (W - pad.l - pad.r) * 0.9;
@@ -142,11 +144,11 @@ function layout(nodes, flows, W, H) {
     const over = items.length ? items[items.length - 1].x + items[items.length - 1].w / 2 - (W - 16) : 0;
     items.forEach((it, i) => pos.set(it.n.id, {
       x: Math.max(it.w / 2 + 16, it.x - Math.max(0, over)),
-      y: y + (twoRows && i % 2 ? 28 : 0),
+      y: y + (twoRows && i % 2 ? 30 : 0),
     }));
   };
-  placeBand(nodes.filter((n) => n.kind === 'DataStore'), 36, true);
-  placeBand(nodes.filter((n) => n.kind === 'Memory'), H - 40, false);
+  placeBand(nodes.filter((n) => n.kind === 'DataStore'), 44, true);
+  placeBand(nodes.filter((n) => n.kind === 'Memory'), H - 48, false);
   return pos;
 }
 
@@ -161,23 +163,28 @@ export class LightMap {
     this.flows = [];
     this.paths = [];
     this.rays = [];
+    this.prev = null; // threads fading out after a change
     this.highlight = null;
-    this.hover = null;
+    this.hoverKey = null;
     this.effects = [];
-    this.reveal = null; // {start, dur, rays:Set}
-    this.fade = null; // previous base image crossfading out
+    this.reveal = null;
+    this.stationsIn = 0;
+    this.lastRipple = new Map();
+    this.cost = { sum: 0, n: 0 }; // frame cost of the live threads
+    this.live = true; // false: threads are baked into the base layer
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.base = document.createElement('canvas');
+    this.base = document.createElement('canvas'); // bench, flows, gates
+    this.top = document.createElement('canvas'); // stations and labels
     this.resize();
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     canvas.addEventListener('pointermove', (e) => this.onMove(e));
     canvas.addEventListener('pointerleave', () => this.setHover(null));
-    canvas.addEventListener('click', (e) => this.onClick(e));
+    canvas.addEventListener('click', (e) => this.onPick?.(this.hit(e)));
     this.visible = true;
     new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(canvas);
     const loop = (t) => {
       requestAnimationFrame(loop);
-      if (this.visible) this.frame(t);
+      if (this.visible && !document.hidden) this.frame(t);
     };
     requestAnimationFrame(loop);
   }
@@ -186,8 +193,8 @@ export class LightMap {
     const box = this.canvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.W = Math.max(640, Math.round(box.width));
-    this.H = Math.round(box.height) || 480;
-    for (const c of [this.canvas, this.base]) {
+    this.H = Math.round(box.height) || 640;
+    for (const c of [this.canvas, this.base, this.top]) {
       c.width = this.W * dpr;
       c.height = this.H * dpr;
     }
@@ -196,8 +203,9 @@ export class LightMap {
     this.dpr = dpr;
     if (this.nodes.length) {
       this.pos = layout(this.nodes, this.flows, this.W, this.H);
-      this.buildRays();
-      this.renderBase();
+      this.rays = this.buildRays(this.paths);
+      this.prev = null;
+      this.renderLayers();
     }
   }
 
@@ -209,36 +217,32 @@ export class LightMap {
   }
 
   // Draw the threads again from Relate's leak paths. `reveal` draws the given
-  // rays in from source to sink; `crossfade` eases from the old picture.
+  // rays in from source to sink; `crossfade` fades the old threads out.
   setLeaks(paths, flows, { reveal = null, crossfade = false } = {}) {
-    if (crossfade && this.base.width) {
-      const prev = document.createElement('canvas');
-      prev.width = this.base.width;
-      prev.height = this.base.height;
-      prev.getContext('2d').drawImage(this.base, 0, 0);
-      this.fade = { img: prev, start: performance.now(), dur: 900 };
-    }
+    const now = performance.now();
+    if (crossfade && this.rays.length) this.prev = { rays: this.rays, start: now, dur: 1000 };
     this.paths = paths;
     this.flows = flows;
-    this.buildRays();
+    this.rays = this.buildRays(paths);
     if (reveal && !this.reduced) {
       const ids = reveal === 'all' ? new Set(this.rays.map((r) => r.key)) : reveal;
-      this.reveal = { start: performance.now(), dur: 1500, rays: ids };
+      this.reveal = { start: now + (reveal === 'all' ? 350 : 0), dur: 1800, rays: ids };
+      if (reveal === 'all') this.stationsIn = now;
     } else this.reveal = null;
-    this.renderBase();
+    this.renderLayers();
   }
 
   setHighlight(path) {
     this.highlight = path ? path.flows.join('|') : null;
-    this.renderBase();
+    this.renderLayers();
   }
 
   // -- geometry -------------------------------------------------------------
-  buildRays() {
+  buildRays(paths) {
     const pos = this.pos;
     // Lanes: where several threads pass one station they run side by side.
     const through = new Map();
-    this.paths.forEach((p, i) => p.nodes.forEach((id, j) => {
+    paths.forEach((p, i) => p.nodes.forEach((id, j) => {
       if (!through.has(id)) through.set(id, []);
       through.get(id).push(`${i}:${j}`);
     }));
@@ -247,18 +251,22 @@ export class LightMap {
       const n = list.length;
       const k = list.indexOf(key);
       const node = this.byId.get(id);
-      const width = node?.kind === 'Agent' ? 26 : node?.kind === 'Memory' ? 18 : 8;
-      const gap = n > 1 ? Math.min(3.2, width / (n - 1)) : 0;
+      const width = node?.kind === 'Agent' ? 30 : node?.kind === 'Memory' ? 22 : 8;
+      const gap = n > 1 ? Math.min(3.4, width / (n - 1)) : 0;
       return (k - (n - 1) / 2) * gap;
     };
-    this.rays = this.paths.map((p, i) => {
+    const comets = paths.length > 48 ? 2 : 3;
+    return paths.map((p, i) => {
       const rnd = seeded(p.flows.join('|'));
       const pts = p.nodes.map((id, j) => {
         const q = pos.get(id) ?? { x: 0, y: 0 };
         return { x: q.x, y: q.y + lane(id, `${i}:${j}`) };
       });
       let acc = 0;
+      let len = 0;
       const segs = [];
+      const nodeS = [0];
+      const line = [];
       for (let j = 0; j < pts.length - 1; j++) {
         const a = pts[j];
         const b = pts[j + 1];
@@ -266,29 +274,44 @@ export class LightMap {
         const endBits = startBits | adds(this.byId.get(p.nodes[j + 1]));
         acc = startBits;
         const dx = b.x - a.x;
-        const k = Math.max(Math.abs(dx) * 0.5, 46);
+        const k = Math.max(Math.abs(dx) * 0.5, 50);
         const c1 = { x: a.x + k, y: a.y };
         const c2 = { x: b.x - k, y: b.y };
-        const n = Math.max(16, Math.round(Math.hypot(dx, b.y - a.y) / 7));
+        const n = Math.max(14, Math.round(Math.hypot(dx, b.y - a.y) / 9));
         const samples = [];
+        let prev = null;
         for (let s = 0; s <= n; s++) {
           const t = s / n;
           const u = 1 - t;
-          samples.push({
-            x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
-            y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y,
-          });
+          const x = u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x;
+          const y = u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y;
+          if (prev) len += Math.hypot(x - prev.x, y - prev.y);
+          const q = { x, y, s: len, t, nx: 0, ny: 1 };
+          if (prev) {
+            const nl = Math.hypot(y - prev.y, x - prev.x) || 1;
+            q.nx = -(y - prev.y) / nl;
+            q.ny = (x - prev.x) / nl;
+            if (s === 1) { prev.nx = q.nx; prev.ny = q.ny; }
+          }
+          samples.push(q);
+          line.push({ x, y, s: len, seg: j, t });
+          prev = q;
         }
-        segs.push({ samples, c0: LIGHT[startBits], c1: LIGHT[endBits], bits: endBits, flow: p.flows[j] });
+        nodeS.push(len);
+        segs.push({ samples, c0: LIGHT[startBits], c1: LIGHT[endBits], bits: endBits, flow: p.flows[j], grads: new Map() });
       }
-      // Arc length for photons and hit tests.
-      const line = [];
-      let len = 0;
-      segs.forEach((s, si) => s.samples.forEach((q, qi) => {
-        if (line.length) len += Math.hypot(q.x - line[line.length - 1].x, q.y - line[line.length - 1].y);
-        line.push({ x: q.x, y: q.y, s: len, seg: si, t: qi / (s.samples.length - 1) });
-      }));
-      return { key: p.flows.join('|'), path: p, segs, line, len, phase: rnd(), speed: 70 + rnd() * 40, seedA: rnd() * 10, seedB: rnd() * 10 };
+      return {
+        key: p.flows.join('|'),
+        path: p,
+        segs,
+        line,
+        len,
+        nodeS,
+        seedA: rnd() * 10,
+        seedB: rnd() * 10,
+        speed: 80 + rnd() * 50,
+        comets: Array.from({ length: comets }, (_, c) => ({ phase: (c + rnd() * 0.6) / comets, last: -1 })),
+      };
     });
   }
 
@@ -305,80 +328,104 @@ export class LightMap {
     const b = L[hi];
     const t = b.s === a.s ? 0 : (s - a.s) / (b.s - a.s);
     const seg = ray.segs[b.seg];
-    const tt = a.t + (b.t - a.t) * t;
+    const tt = a.seg === b.seg ? a.t + (b.t - a.t) * t : b.t;
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, c: mix(seg.c0, seg.c1, tt) };
   }
 
-  // -- drawing ----------------------------------------------------------------
-  strand(ctx, ray, amp, seed, width, alpha, upto = Infinity) {
-    let s = 0;
+  // -- the threads ---------------------------------------------------------------
+  grad(ctx, seg, alpha) {
+    const key = Math.round(alpha * 50);
+    let g = seg.grads.get(key);
+    if (!g) {
+      const a = seg.samples[0];
+      const b = seg.samples[seg.samples.length - 1];
+      g = ctx.createLinearGradient(a.x, a.y, b.x, b.y === a.y && b.x === a.x ? b.y + 0.01 : b.y);
+      g.addColorStop(0, rgba(seg.c0, key / 50));
+      g.addColorStop(1, rgba(seg.c1, key / 50));
+      seg.grads.set(key, g);
+    }
+    return g;
+  }
+
+  // One strand of a thread. It wavers with time between stations and pinches
+  // to a point at each station, like light focused through a lens.
+  strand(ctx, ray, amp, seed, width, alpha, time, upto = Infinity) {
+    if (alpha < 0.01) return;
+    ctx.lineWidth = width;
     for (const seg of ray.segs) {
       const pts = seg.samples;
-      const first = pts[0];
-      const last = pts[pts.length - 1];
-      const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y || first.y + 0.01);
-      grad.addColorStop(0, rgba(seg.c0, alpha));
-      grad.addColorStop(1, rgba(seg.c1, alpha));
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = width;
+      if (pts[0].s > upto) return;
+      ctx.strokeStyle = this.grad(ctx, seg, alpha);
       ctx.beginPath();
-      let prev = null;
-      let stop = false;
       for (let i = 0; i < pts.length; i++) {
         const q = pts[i];
-        if (prev) s += Math.hypot(q.x - prev.x, q.y - prev.y);
-        if (s > upto) { stop = true; break; }
-        const nx = prev ? -(q.y - prev.y) : 0;
-        const ny = prev ? q.x - prev.x : 1;
-        const nl = Math.hypot(nx, ny) || 1;
-        // A slow, seeded waver: each thread is its own strand of light.
-        const w = amp * (Math.sin(s * 0.045 + seed) * 0.7 + Math.sin(s * 0.11 + seed * 2.3) * 0.3);
-        const x = q.x + (nx / nl) * w;
-        const y = q.y + (ny / nl) * w;
+        if (q.s > upto) break;
+        const pinch = Math.sin(Math.PI * q.t);
+        const w = amp * pinch * (Math.sin(q.s * 0.042 + seed + time * 0.9) * 0.7 + Math.sin(q.s * 0.11 + seed * 2.3 - time * 1.5) * 0.3);
+        const x = q.x + q.nx * w;
+        const y = q.y + q.ny * w;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
-        prev = q;
       }
       ctx.stroke();
-      if (stop) return;
     }
   }
 
-  drawRay(ctx, ray, dim, upto) {
+  drawRay(ctx, ray, fade, time, upto) {
     // Many threads add up to white on their own; keep dense systems readable.
     const density = Math.max(0.45, Math.min(1, Math.sqrt(24 / Math.max(1, this.rays.length))));
-    const a = (dim ? 0.12 : 1) * density;
-    this.strand(ctx, ray, 1.4, ray.seedA, 1.1, 0.42 * a, upto);
-    this.strand(ctx, ray, 2.6, ray.seedB, 0.8, 0.16 * a, upto);
+    const dim = this.highlight && this.highlight !== ray.key;
+    const lit = this.highlight === ray.key || this.hoverKey === ray.key;
+    const a = fade * density * (dim ? 0.12 : lit ? 1.8 : 1);
+    this.strand(ctx, ray, 2.2, ray.seedA, lit ? 1.8 : 1.2, Math.min(1, 0.44 * a), time, upto);
+    this.strand(ctx, ray, 4.2, ray.seedB, 0.8, Math.min(1, 0.18 * a), time, upto);
+    if (lit) this.strand(ctx, ray, 0, 0, 7, 0.08 * fade, time, upto);
+  }
+
+  drawThreads(ctx, now) {
+    const time = this.reduced || !this.live ? 0 : now / 1000;
+    if (this.prev) {
+      const k = Math.min(1, (now - this.prev.start) / this.prev.dur);
+      for (const ray of this.prev.rays) this.drawRay(ctx, ray, 1 - EASE(k), time);
+      if (k >= 1) this.prev = null;
+    }
+    let i = 0;
+    for (const ray of this.rays) {
+      let upto = Infinity;
+      if (this.reveal?.rays.has(ray.key)) {
+        const k = Math.max(0, (now - this.reveal.start) / this.reveal.dur);
+        const local = Math.max(0, Math.min(1, k * 1.4 - (i++ % 14) * 0.03));
+        upto = ray.len * EASE(local);
+        if (upto <= 0) continue;
+      }
+      this.drawRay(ctx, ray, 1, time, upto);
+    }
+    if (this.reveal && now - this.reveal.start > this.reveal.dur * 1.1) this.reveal = null;
+  }
+
+  // -- static layers ----------------------------------------------------------------
+  renderLayers() {
+    this.renderBase();
+    this.renderTop();
   }
 
   renderBase() {
     const ctx = this.base.getContext('2d');
     const { W, H } = this;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = BENCH;
     ctx.fillRect(0, 0, W, H);
     // The bench: a fine grid of holes, the only texture on the panel.
     ctx.fillStyle = 'rgba(159,178,214,0.07)';
     for (let x = 12; x < W; x += 24) for (let y = 12; y < H; y += 24) ctx.fillRect(x, y, 1, 1);
-
     this.drawFlows(ctx);
-    ctx.globalCompositeOperation = 'lighter';
-    for (const ray of this.rays) {
-      if (this.reveal?.rays.has(ray.key)) continue;
-      const dim = this.highlight && this.highlight !== ray.key;
-      this.drawRay(ctx, ray, dim);
+    if (!this.live) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const ray of this.rays) this.drawRay(ctx, ray, 1, 0);
+      ctx.globalCompositeOperation = 'source-over';
     }
-    if (this.highlight) {
-      const ray = this.rays.find((r) => r.key === this.highlight);
-      if (ray) {
-        this.strand(ctx, ray, 0.6, ray.seedA, 2.2, 0.85);
-        this.strand(ctx, ray, 0, 0, 6, 0.1);
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    this.drawStations(ctx);
   }
 
   curve(ctx, a, b, vertical) {
@@ -387,9 +434,15 @@ export class LightMap {
       const k = (b.y - a.y) * 0.5;
       ctx.bezierCurveTo(a.x, a.y + k, b.x, b.y - k, b.x, b.y);
     } else {
-      const k = Math.max(Math.abs(b.x - a.x) * 0.5, 46);
+      const k = Math.max(Math.abs(b.x - a.x) * 0.5, 50);
       ctx.bezierCurveTo(a.x + k, a.y, b.x - k, b.y, b.x, b.y);
     }
+  }
+
+  midpoint(a, b, vertical) {
+    if (vertical) return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const k = Math.max(Math.abs(b.x - a.x) * 0.5, 50);
+    return { x: 0.125 * a.x + 0.375 * (a.x + k) + 0.375 * (b.x - k) + 0.125 * b.x, y: (a.y + b.y) / 2 };
   }
 
   drawFlows(ctx) {
@@ -406,102 +459,95 @@ export class LightMap {
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.setLineDash([]);
-      if (f.gated || f.cut) this.drawGate(ctx, a, b, fromStore, f.cut);
+      if (f.gated || f.cut) this.drawGate(ctx, this.midpoint(a, b, fromStore), f.cut);
     }
   }
 
   // A human gate: two short bars across the flow, like a slit in the bench.
-  drawGate(ctx, a, b, vertical, fresh) {
-    const t = 0.5;
-    const u = 1 - t;
-    let p;
-    if (vertical) {
-      const k = (b.y - a.y) * 0.5;
-      p = { x: u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * (a.y + k) + 3 * u * t * t * (b.y - k) + t * t * t * b.y };
-    } else {
-      const k = Math.max(Math.abs(b.x - a.x) * 0.5, 46);
-      p = { x: u * u * u * a.x + 3 * u * u * t * (a.x + k) + 3 * u * t * t * (b.x - k) + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y };
-    }
+  drawGate(ctx, p, fresh) {
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.strokeStyle = GATE;
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    for (const dx of [-3, 3]) {
-      ctx.beginPath();
-      ctx.moveTo(dx, -7);
-      ctx.lineTo(dx, 7);
-      ctx.stroke();
-    }
     if (fresh) {
       ctx.fillStyle = 'rgba(242,184,75,0.16)';
       ctx.beginPath();
-      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.strokeStyle = GATE;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    for (const dx of [-3.5, 3.5]) {
+      ctx.beginPath();
+      ctx.moveTo(dx, -8);
+      ctx.lineTo(dx, 8);
+      ctx.stroke();
     }
     ctx.restore();
   }
 
-  ticks(ctx, x, y, bits, on = 1) {
-    [[R, 'rgba(255,84,104,'], [B, 'rgba(86,132,255,'], [G, 'rgba(64,224,150,']].forEach(([bit, c], i) => {
-      ctx.fillStyle = bits & bit ? `${c}${on})` : 'rgba(159,178,214,0.18)';
-      ctx.fillRect(x + i * 5, y, 3, 10);
+  ticks(ctx, x, y, bits) {
+    [[R, '255,84,104'], [B, '86,132,255'], [G, '64,224,150']].forEach(([bit, c], i) => {
+      ctx.fillStyle = bits & bit ? `rgb(${c})` : 'rgba(159,178,214,0.18)';
+      ctx.fillRect(x + i * 6, y, 3.5, 12);
     });
   }
 
-  drawStations(ctx) {
+  renderTop() {
+    const ctx = this.top.getContext('2d');
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.W, this.H);
     const hiNodes = this.highlight ? new Set(this.rays.find((r) => r.key === this.highlight)?.path.nodes ?? []) : null;
     ctx.textBaseline = 'middle';
     for (const n of this.nodes) {
       const p = this.pos.get(n.id);
       if (!p) continue;
-      const dim = hiNodes && !hiNodes.has(n.id);
-      ctx.globalAlpha = dim ? 0.35 : 1;
+      ctx.globalAlpha = hiNodes && !hiNodes.has(n.id) ? 0.35 : 1;
       const bits = nodeBits(n);
       if (n.kind === 'Agent') {
         const all = bits === 7;
         ctx.fillStyle = all ? '#ffffff' : '#16294f';
-        ctx.strokeStyle = all ? '#ffffff' : 'rgba(232,240,255,0.7)';
-        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = all ? '#ffffff' : 'rgba(232,240,255,0.75)';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, AGENT_R, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         // The prism glyph inside every agent station.
-        ctx.strokeStyle = all ? BENCH : 'rgba(232,240,255,0.85)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = all ? BENCH : 'rgba(232,240,255,0.9)';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(p.x, p.y - 6);
-        ctx.lineTo(p.x + 6, p.y + 4.5);
-        ctx.lineTo(p.x - 6, p.y + 4.5);
+        ctx.moveTo(p.x, p.y - 7.5);
+        ctx.lineTo(p.x + 7.5, p.y + 5.5);
+        ctx.lineTo(p.x - 7.5, p.y + 5.5);
         ctx.closePath();
         ctx.stroke();
         // Names sit on a small plate of bench colour so threads never run through text.
         const plate = (text, font, y, color) => {
           ctx.font = font;
-          const w = ctx.measureText(text).width + 12;
-          ctx.fillStyle = 'rgba(15,29,58,0.86)';
+          const w = ctx.measureText(text).width + 14;
+          ctx.fillStyle = 'rgba(15,29,58,0.88)';
           ctx.beginPath();
-          ctx.roundRect(p.x - w / 2, y - 10, w, 20, 6);
+          ctx.roundRect(p.x - w / 2, y - 11, w, 22, 6);
           ctx.fill();
           ctx.fillStyle = color;
           ctx.textAlign = 'center';
           ctx.fillText(text, p.x, y + 0.5);
         };
-        plate(n.id, `500 13px ${SANS}`, p.y - 31, INK.text);
-        ctx.fillStyle = 'rgba(15,29,58,0.86)';
-        ctx.fillRect(p.x - 10, p.y + 19, 20, 16);
-        this.ticks(ctx, p.x - 7, p.y + 22, bits);
-        if (n.role) plate(n.role, `400 11px ${SANS}`, p.y + 46, INK.soft);
+        plate(n.id, `500 14px ${SANS}`, p.y - AGENT_R - 18, INK.text);
+        ctx.fillStyle = 'rgba(15,29,58,0.88)';
+        ctx.fillRect(p.x - 12, p.y + AGENT_R + 4, 24, 18);
+        this.ticks(ctx, p.x - 8.5, p.y + AGENT_R + 7, bits);
+        if (n.role) plate(n.role, `400 12px ${SANS}`, p.y + AGENT_R + 36, INK.soft);
       } else if (n.kind === 'Memory') {
-        ctx.strokeStyle = 'rgba(232,240,255,0.45)';
+        ctx.font = `400 12px ${MONO}`;
+        const w = ctx.measureText(n.name).width + 28;
+        ctx.strokeStyle = 'rgba(232,240,255,0.5)';
         ctx.fillStyle = '#132447';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(p.x - 52, p.y - 13, 104, 26, 6);
+        ctx.roundRect(p.x - w / 2, p.y - 14, w, 28, 8);
         ctx.fill();
         ctx.stroke();
-        ctx.font = `400 11px ${MONO}`;
         ctx.fillStyle = INK.text;
         ctx.textAlign = 'center';
         ctx.fillText(n.name, p.x, p.y + 0.5);
@@ -509,155 +555,222 @@ export class LightMap {
         const c = n.kind === 'Source' ? LIGHT[1] : n.kind === 'Sink' ? LIGHT[4] : LIGHT[2];
         ctx.fillStyle = rgba(c, 1);
         ctx.beginPath();
-        if (n.kind === 'DataStore') ctx.rect(p.x - 3.5, p.y - 3.5, 7, 7);
-        else ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        if (n.kind === 'DataStore') ctx.rect(p.x - 4, p.y - 4, 8, 8);
+        else ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = `400 11px ${MONO}`;
+        ctx.font = `400 12px ${MONO}`;
         ctx.fillStyle = INK.soft;
         const label = n.tool ?? n.name ?? n.id;
-        if (n.kind === 'Source') { ctx.textAlign = 'right'; ctx.fillText(label, p.x - 12, p.y); }
-        else if (n.kind === 'Sink') { ctx.textAlign = 'left'; ctx.fillText(label, p.x + 12, p.y); }
-        else { ctx.textAlign = 'center'; ctx.fillText(label, p.x, p.y - 16); }
+        if (n.kind === 'Source') { ctx.textAlign = 'right'; ctx.fillText(label, p.x - 14, p.y); }
+        else if (n.kind === 'Sink') { ctx.textAlign = 'left'; ctx.fillText(label, p.x + 14, p.y); }
+        else { ctx.textAlign = 'center'; ctx.fillText(label, p.x, p.y - 18); }
       }
       ctx.globalAlpha = 1;
     }
   }
 
-  // -- animation ----------------------------------------------------------------
+  // -- frame ------------------------------------------------------------------------
   frame(now) {
     const ctx = this.ctx;
-    const { W, H } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.drawImage(this.base, 0, 0);
-    if (this.fade) {
-      const k = Math.min(1, (now - this.fade.start) / this.fade.dur);
-      ctx.globalAlpha = 1 - EASE(k);
-      ctx.drawImage(this.fade.img, 0, 0);
-      ctx.globalAlpha = 1;
-      if (k >= 1) this.fade = null;
-    }
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.globalCompositeOperation = 'lighter';
 
-    // Threads being drawn in, from the source towards the sink.
-    if (this.reveal) {
-      const k = Math.min(1, (now - this.reveal.start) / this.reveal.dur);
-      let i = 0;
-      for (const ray of this.rays) {
-        if (!this.reveal.rays.has(ray.key)) continue;
-        const local = Math.max(0, Math.min(1, (k * 1.35 - (i++ % 12) * 0.03)));
-        this.drawRay(ctx, ray, this.highlight && this.highlight !== ray.key, ray.len * EASE(local));
-      }
-      if (k >= 1) {
-        this.reveal = null;
-        this.renderBase();
-      }
+    if (this.live) {
+      const t0 = performance.now();
+      this.drawThreads(ctx, now);
+      this.watchCost(performance.now() - t0);
     }
-
-    // Photons: light moving along every leak thread, in the direction data flows.
-    if (!this.reduced && !this.reveal) {
-      for (const ray of this.rays) {
-        if (this.highlight && this.highlight !== ray.key) continue;
-        const s = ((now / 1000) * ray.speed + ray.phase * ray.len) % (ray.len + 80) - 40;
-        if (s < 0 || s > ray.len) continue;
-        this.photon(ctx, ray, s, 26, 0.9);
-      }
-    }
-
+    if (!this.reduced && !this.reveal) this.drawComets(ctx, now);
     this.effects = this.effects.filter((fx) => {
       const k = (now - fx.start) / fx.dur;
       if (k < 0) return true;
       fx.draw(ctx, Math.min(1, k));
       return k < 1;
     });
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
+    // Stations arrive first on load, then the threads draw in.
+    const k = this.stationsIn ? Math.min(1, (now - this.stationsIn) / 500) : 1;
+    ctx.globalAlpha = EASE(k);
+    ctx.drawImage(this.top, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
-  photon(ctx, ray, s, tail, strength) {
-    const steps = 8;
-    for (let i = steps; i >= 0; i--) {
-      const q = this.pointAt(ray, Math.max(0, s - (tail * i) / steps));
-      const a = strength * (1 - i / steps) * 0.7;
-      ctx.fillStyle = rgba(q.c, a);
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, i === 0 ? 2 : 1.4, 0, Math.PI * 2);
-      ctx.fill();
+  // If live threads cost too much on this machine, bake them into the base.
+  watchCost(ms) {
+    this.cost.sum += ms;
+    this.cost.n += 1;
+    if (this.cost.n < 120) return;
+    if (this.cost.sum / this.cost.n > 12) {
+      this.live = false;
+      this.renderBase();
+    }
+    this.cost = { sum: 0, n: 0 };
+  }
+
+  // Comets of light travelling every leak thread, in the direction data flows.
+  // Where one passes a station the station ripples; where it leaves through a
+  // sink, the sink flashes in the colour the light ended up as.
+  drawComets(ctx, now) {
+    const sec = now / 1000;
+    for (const ray of this.rays) {
+      const dim = this.highlight && this.highlight !== ray.key;
+      if (dim) continue;
+      const lit = this.highlight === ray.key || this.hoverKey === ray.key;
+      const loop = ray.len + 120;
+      for (const c of ray.comets) {
+        const s = ((sec * ray.speed + c.phase * loop) % loop) - 40;
+        if (c.last >= 0 && s > c.last) {
+          for (let j = 1; j < ray.nodeS.length; j++) {
+            if (c.last < ray.nodeS[j] && s >= ray.nodeS[j]) this.arrive(ray, j, now);
+          }
+        }
+        c.last = s;
+        if (s > 0 && s < ray.len) this.comet(ctx, ray, s, lit ? 70 : 52, lit ? 1 : 0.8);
+      }
     }
   }
 
-  // An injected instruction entering at each source and travelling every leak
-  // thread; where it leaves a sink it flashes in the colour it ended up as.
-  inject(paths) {
-    const keys = new Set(paths.map((p) => p.flows.join('|')));
-    const rays = this.rays.filter((r) => keys.has(r.key)).slice(0, 40);
-    const start = performance.now();
-    rays.forEach((ray, i) => {
-      const dur = 1600 + ray.len * 1.2;
-      this.effects.push({
-        start: start + i * 70,
-        dur,
-        draw: (ctx, k) => {
-          const s = ray.len * EASE(k);
-          this.photon(ctx, ray, s, 60, 1);
-          ctx.fillStyle = 'rgba(255,255,255,0.9)';
-          const head = this.pointAt(ray, s);
-          ctx.beginPath();
-          ctx.arc(head.x, head.y, 2.4, 0, Math.PI * 2);
-          ctx.fill();
-        },
-      });
-      const end = ray.line[ray.line.length - 1];
-      this.effects.push({
-        start: start + i * 70 + dur * 0.92,
-        dur: 700,
-        draw: (ctx, k) => this.burst(ctx, end.x, end.y, LIGHT[7], k, 10),
-      });
-    });
+  comet(ctx, ray, s, tail, strength) {
+    const steps = 10;
+    for (let i = steps; i >= 1; i--) {
+      const q = this.pointAt(ray, Math.max(0, s - (tail * i) / steps));
+      ctx.fillStyle = rgba(q.c, strength * (1 - i / steps) * 0.55);
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, 1.2 + (1 - i / steps) * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const h = this.pointAt(ray, s);
+    ctx.fillStyle = rgba(h.c, 0.16 * strength);
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = rgba(mix(h.c, [255, 255, 255], 0.5), strength);
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, 2.3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  burst(ctx, x, y, c, k, n) {
-    const r0 = 4 + k * 10;
-    const r1 = 8 + k * 22;
-    ctx.strokeStyle = rgba(c, 0.8 * (1 - k));
-    ctx.lineWidth = 1.2;
+  arrive(ray, j, now) {
+    const id = ray.path.nodes[j];
+    const node = this.byId.get(id);
+    const last = this.lastRipple.get(id) ?? 0;
+    if (now - last < (node?.kind === 'Sink' ? 520 : 380) || this.effects.length > 90) return;
+    this.lastRipple.set(id, now);
+    const p = this.pos.get(id);
+    if (!p || !node) return;
+    const c = this.pointAt(ray, Math.min(ray.len, ray.nodeS[j])).c;
+    if (node.kind === 'Sink') {
+      this.effects.push({ start: now, dur: 650, draw: (ctx, k) => this.burst(ctx, p.x, p.y, c, k, 8, 0.75) });
+    } else {
+      const r0 = node.kind === 'Agent' ? AGENT_R + 2 : 16;
+      this.effects.push({
+        start: now,
+        dur: 900,
+        draw: (ctx, k) => {
+          ctx.strokeStyle = rgba(c, 0.45 * (1 - k));
+          ctx.lineWidth = 1.4 * (1 - k) + 0.4;
+          ctx.beginPath();
+          if (node.kind === 'Memory') ctx.ellipse(p.x, p.y, r0 * 3 + k * 18, 14 + k * 12, 0, 0, Math.PI * 2);
+          else ctx.arc(p.x, p.y, r0 + EASE(k) * 20, 0, Math.PI * 2);
+          ctx.stroke();
+        },
+      });
+    }
+  }
+
+  burst(ctx, x, y, c, k, n, strength = 1) {
+    const r0 = 5 + k * 10;
+    const r1 = 9 + k * 24;
+    ctx.strokeStyle = rgba(c, strength * (1 - k));
+    ctx.lineWidth = 1.3;
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
+      const a = (i / n) * Math.PI * 2 + 0.3;
       ctx.beginPath();
       ctx.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0);
       ctx.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
       ctx.stroke();
     }
+    ctx.fillStyle = rgba(c, 0.25 * strength * (1 - k));
+    ctx.beginPath();
+    ctx.arc(x, y, 6 + k * 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // An injected instruction entering at each source and travelling every leak
+  // thread; stations ripple as it passes and the sink flashes when it lands.
+  inject(paths) {
+    const keys = new Set(paths.map((p) => p.flows.join('|')));
+    const rays = this.rays.filter((r) => keys.has(r.key)).slice(0, 48);
+    const start = performance.now();
+    rays.forEach((ray, i) => {
+      const dur = 1500 + ray.len * 1.1;
+      let last = -1;
+      this.effects.push({
+        start: start + i * 60,
+        dur,
+        draw: (ctx, k) => {
+          const s = ray.len * EASE(k);
+          for (let j = 1; j < ray.nodeS.length; j++) if (last < ray.nodeS[j] && s >= ray.nodeS[j]) this.arrive(ray, j, performance.now());
+          last = s;
+          this.comet(ctx, ray, s, 90, 1);
+        },
+      });
+      const end = ray.line[ray.line.length - 1];
+      this.effects.push({
+        start: start + i * 60 + dur * 0.94,
+        dur: 800,
+        draw: (ctx, k) => this.burst(ctx, end.x, end.y, LIGHT[7], k, 12),
+      });
+    });
   }
 
   // A fix lands: at every cut flow the light scatters and stops.
   cut(flowIds) {
     const start = performance.now();
-    const done = new Set();
+    const seen = new Set();
     for (const ray of this.rays) {
-      ray.segs.forEach((seg) => {
-        if (!flowIds.includes(seg.flow) || done.has(seg.flow + ray.key)) return;
-        done.add(seg.flow + ray.key);
+      for (const seg of ray.segs) {
+        if (!flowIds.includes(seg.flow)) continue;
         const q = seg.samples[Math.floor(seg.samples.length / 2)];
         const rnd = seeded(ray.key + seg.flow);
-        const sparks = Array.from({ length: 7 }, () => ({ a: rnd() * Math.PI * 2, v: 10 + rnd() * 26 }));
+        const sparks = Array.from({ length: 8 }, () => ({ a: rnd() * Math.PI * 2, v: 12 + rnd() * 34 }));
         this.effects.push({
-          start: start + rnd() * 200,
-          dur: 1100,
+          start: start + rnd() * 220,
+          dur: 1200,
           draw: (ctx, k) => {
             ctx.strokeStyle = rgba(seg.c1, 0.9 * (1 - k));
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.1;
             for (const sp of sparks) {
               const d0 = sp.v * EASE(k);
-              const d1 = d0 + 6 * (1 - k);
+              const d1 = d0 + 7 * (1 - k);
               ctx.beginPath();
-              ctx.moveTo(q.x + Math.cos(sp.a) * d0, q.y + Math.sin(sp.a) * d0 + k * k * 10);
-              ctx.lineTo(q.x + Math.cos(sp.a) * d1, q.y + Math.sin(sp.a) * d1 + k * k * 10);
+              ctx.moveTo(q.x + Math.cos(sp.a) * d0, q.y + Math.sin(sp.a) * d0 + k * k * 12);
+              ctx.lineTo(q.x + Math.cos(sp.a) * d1, q.y + Math.sin(sp.a) * d1 + k * k * 12);
               ctx.stroke();
             }
           },
         });
-      });
+        if (seen.has(seg.flow)) continue;
+        seen.add(seg.flow);
+        // One shock ring per cut flow, in the gate's amber.
+        this.effects.push({
+          start,
+          dur: 1100,
+          draw: (ctx, k) => {
+            ctx.strokeStyle = `rgba(242,184,75,${0.7 * (1 - k)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(q.x, q.y, 8 + EASE(k) * 40, 0, Math.PI * 2);
+            ctx.stroke();
+          },
+        });
+      }
     }
   }
 
@@ -668,17 +781,17 @@ export class LightMap {
     const y = e.clientY - r.top;
     for (const n of this.nodes) {
       const p = this.pos.get(n.id);
-      if (p && Math.hypot(p.x - x, p.y - y) < (n.kind === 'Agent' ? 18 : 9)) return { type: 'node', node: n, x, y };
+      if (p && Math.hypot(p.x - x, p.y - y) < (n.kind === 'Agent' ? AGENT_R + 4 : 10)) return { type: 'node', node: n, x, y };
     }
     let best = null;
-    let bestD = 7;
+    let bestD = 8;
     for (const ray of this.rays) {
       for (let i = 0; i < ray.line.length; i += 2) {
         const d = Math.hypot(ray.line[i].x - x, ray.line[i].y - y);
         if (d < bestD) { bestD = d; best = ray; }
       }
     }
-    return best ? { type: 'path', path: best.path, x, y } : null;
+    return best ? { type: 'path', path: best.path, key: best.key, x, y } : null;
   }
 
   onMove(e) {
@@ -688,11 +801,7 @@ export class LightMap {
   }
 
   setHover(h) {
-    this.hover = h;
+    this.hoverKey = h?.type === 'path' ? h.key : null;
     this.onHover?.(h);
-  }
-
-  onClick(e) {
-    this.onPick?.(this.hit(e));
   }
 }
