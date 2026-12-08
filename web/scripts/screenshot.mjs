@@ -1,5 +1,6 @@
 // Capture README screenshots of the running app with headless Edge/Chrome over
 // the DevTools protocol, waiting until Relate has loaded and counted the paths.
+// The app must be running (npm run dev).
 //   node scripts/screenshot.mjs http://localhost:5173 ../docs
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ mkdirSync(out, { recursive: true });
 
 const port = 9333;
 const proc = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, '--enable-unsafe-swiftshader',
-  '--hide-scrollbars', '--window-size=1672,941', '--user-data-dir=' + join(process.env.TEMP ?? '/tmp', 'prism-shot'), 'about:blank']);
+  '--hide-scrollbars', '--window-size=1600,1000', '--user-data-dir=' + join(process.env.TEMP ?? '/tmp', 'prism-shot'), 'about:blank']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let target;
@@ -40,26 +41,29 @@ ws.addEventListener('message', (e) => {
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }))?.result?.value;
 
-await send('Emulation.setDeviceMetricsOverride', { width: 1672, height: 941, deviceScaleFactor: 1, mobile: false });
+await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false });
 
-async function shot(hash, file, prepare) {
+async function shot(hash, file, prepare, height = 1000) {
+  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: `${base}/#${hash}` });
   await sleep(1500);
   await evaluate('location.reload()');
   for (let i = 0; i < 120; i++) {
     await sleep(500);
-    const ready = await evaluate(`/^\\d+$/.test(document.querySelector('#count')?.textContent ?? '') && !document.querySelector('#btn-fix').disabled`);
+    const ready = await evaluate(`/^\\d+$/.test(document.querySelector('#stat-paths')?.textContent ?? '') && !document.querySelector('#btn-fix').disabled`);
     if (ready) break;
   }
+  await sleep(2200); // let the threads draw in
   if (prepare) await evaluate(prepare);
   await sleep(2500);
+  await evaluate('window.scrollTo(0, 0)');
   const { data } = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(join(out, file), Buffer.from(data, 'base64'));
   console.log('wrote', join(out, file));
 }
 
 await shot('support-desk', 'prism-support-desk.png');
-await shot('support-desk', 'prism-path-explained.png', `document.querySelector('.path[data-i="1"]').click()`);
+await shot('support-desk', 'prism-path-explained.png', `document.querySelector('.path[data-i="1"]').click()`, 1560);
 await shot('support-desk', 'prism-fixed.png', `document.querySelector('#btn-fix').click()`);
 await shot('recruiting-crew', 'prism-recruiting-crew.png');
 await shot('github-triage', 'prism-github-triage.png');
