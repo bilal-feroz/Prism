@@ -1,14 +1,18 @@
-import '@fontsource-variable/inter';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-mono/400.css';
 import './style.css';
+import { createIcons, Database, RotateCcw, Plus, Play, Wrench, Check, CircleCheck, TriangleAlert, Scissors, Undo2 } from 'lucide';
 import * as db from './db.js';
-import { PrismScene } from './scene.js';
+import { LightMap } from './lightmap.js';
 
+const ICONS = { Database, RotateCcw, Plus, Play, Wrench, Check, CircleCheck, TriangleAlert, Scissors, Undo2 };
+const icons = () => createIcons({ icons: ICONS });
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const short = (id) => String(id).replace(/^(src|sink|data):/, '');
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const ticks = (o) => `<span class="ticks" aria-hidden="true"><i class="${o.untrusted ? 'r' : ''}"></i><i class="${o.private ? 'b' : ''}"></i><i class="${o.external ? 'g' : ''}"></i></span>`;
 
 const state = {
   index: [],
@@ -21,58 +25,83 @@ const state = {
   selected: null,
   fixed: false,
   version: '',
-  shown: 0,
+  shown: null,
 };
 
-const scene = new PrismScene($('#stage'), { onPick });
-if (import.meta.env.DEV) window.__prism = { scene, state, db };
+const map = new LightMap($('#map'), { onPick, onHover });
+if (import.meta.env.DEV) window.__prism = { map, state, db };
 
-// -- boot --------------------------------------------------------------------
+// -- boot ---------------------------------------------------------------------
 async function boot() {
+  icons();
   try {
-    const { version } = await db.init();
-    state.version = version;
+    state.version = (await db.init()).version;
   } catch (e) {
-    $('#count-sub').textContent = `Relate WASM failed to start: ${e.message}`;
+    $('#title').textContent = 'Relate could not start';
+    $('#description').textContent = e.message;
     return;
   }
   const [index, catalog] = await Promise.all([
     fetch('./data/index.json').then((r) => r.json()),
     fetch('./data/catalog.json').then((r) => r.json()).catch(() => ({})),
+    document.fonts.ready,
   ]);
   state.index = index;
   state.catalog = catalog;
-  const sel = $('#scenario');
-  sel.innerHTML = index.map((s) => `<option value="${esc(s.name)}">${esc(s.name)} · ${s.leak_paths}</option>`).join('');
-  const wanted = decodeURIComponent(location.hash.slice(1)) || 'support-desk';
-  sel.value = index.some((s) => s.name === wanted) ? wanted : index[0].name;
-  sel.addEventListener('change', () => openScenario(sel.value));
+  $('#engine-version').textContent = `Relate ${state.version} · WebAssembly`;
+  renderSystems();
   setupTabs();
   setupCypher();
   setupButtons();
-  await openScenario(sel.value);
+  const wanted = decodeURIComponent(location.hash.slice(1));
+  await openSystem(index.some((s) => s.name === wanted) ? wanted : 'support-desk');
 }
 
-const openScenario = exclusive(async (name) => {
+function renderSystems() {
+  const active = state.snapshot?.scenario.name;
+  $('#systems').innerHTML = state.index
+    .map((s) => `<button class="system ${s.name === active ? 'on' : ''}" data-name="${esc(s.name)}" aria-current="${s.name === active}">
+        <span class="name">${esc(s.name)}</span><span class="count ${s.leak_paths ? '' : 'zero'}">${s.leak_paths}</span></button>`)
+    .join('');
+  $('#systems').querySelectorAll('.system').forEach((b) => b.addEventListener('click', () => openSystem(b.dataset.name)));
+  $('#system-select').innerHTML = state.index.map((s) => `<option value="${esc(s.name)}">${esc(s.name)} · ${s.leak_paths}</option>`).join('');
+  if (active) $('#system-select').value = active;
+}
+
+// Everything that touches the store runs one at a time.
+let queue = Promise.resolve();
+function exclusive(fn) {
+  return (...args) => {
+    const run = queue.then(() => fn(...args));
+    queue = run.catch((e) => notice(`Something went wrong: ${e.message}`, 'triangle-alert'));
+    return run;
+  };
+}
+const setBusy = (b) => document.querySelectorAll('.actions button').forEach((x) => (x.disabled = b));
+
+const openSystem = exclusive(async (name) => {
   setBusy(true);
   location.hash = name;
   const entry = state.index.find((s) => s.name === name);
-  $('#count-sub').textContent = 'Loading the graph into Relate…';
   const snap = await fetch(`./${entry.file}`).then((r) => r.json());
   state.snapshot = snap;
   state.fixed = false;
   state.selected = null;
+  state.shown = null;
+  renderSystems();
+  $('#title').textContent = snap.scenario.name;
+  $('#description').textContent = snap.scenario.description || '';
   const t0 = performance.now();
   await db.load(snap);
   const loadMs = performance.now() - t0;
-  await refresh({ animate: false });
-  $('#scenario-desc').textContent = snap.scenario.description || '';
-  const cli = snap.analysis.leak_paths.length;
+  await refresh({ reveal: 'all' });
   const same = sameRoutes(state.paths, snap.analysis.leak_paths);
-  $('#engine').innerHTML =
-    `Relate ${esc(state.version)} (WASM) in this tab · ${snap.graph.nodes.length} nodes, ${snap.graph.rels.length} rels loaded in ${loadMs.toFixed(0)} ms · ` +
-    `leak query ${same ? `matches the CLI (${cli})` : `differs from the CLI (${cli})`}`;
-  toast('');
+  $("#engine-graph").textContent = `${snap.graph.nodes.length} nodes · ${snap.graph.rels.length} rels · ${loadMs.toFixed(0)} ms`;
+  $('#engine-match').innerHTML = same
+    ? `<i data-lucide="circle-check" class="ok"></i><span>Matches the CLI: ${plural(snap.analysis.leak_paths.length, 'path')}</span>`
+    : `<i data-lucide="triangle-alert"></i><span>Differs from the CLI (${snap.analysis.leak_paths.length})</span>`;
+  icons();
+  hideNotice();
   setBusy(false);
 });
 
@@ -82,133 +111,139 @@ function sameRoutes(a, b) {
   return a.length === b.length && b.every((p) => sa.has(k(p)));
 }
 
-// Serialise everything that touches the store, so two clicks never interleave.
-let queue = Promise.resolve();
-function exclusive(fn) {
-  return (...args) => {
-    const run = queue.then(() => fn(...args));
-    queue = run.catch((e) => toast(`Error: ${e.message}`));
-    return run;
-  };
-}
-function setBusy(b) {
-  document.querySelectorAll('.actions button, #scenario').forEach((x) => (x.disabled = b));
-}
-
-// Re-run Prism's queries in Relate and redraw.
-async function refresh({ animate = true, fadeIn = new Set(), rebuild = true } = {}) {
+// Ask Relate again and redraw.
+async function refresh({ reveal = null, crossfade = false, graphChanged = true } = {}) {
   const [nodes, flows, paths, gated] = await Promise.all([db.graphNodes(), db.graphFlows(), db.leakPaths(), db.gatedPaths()]);
-  state.nodes = nodes;
-  state.flows = flows;
-  state.paths = paths;
-  state.gated = gated;
-  if (rebuild) scene.setGraph(nodes, flows, { fadeIn });
-  scene.setLeaks(paths, flows);
-  updateCounter(paths.length, animate);
-  const agents = nodes.filter((n) => n.kind === 'Agent');
-  const flagged = agents.filter((a) => a.trifecta).map((a) => a.id);
-  const cross = paths.filter((p) => !p.trifecta_agents.length).length;
-  $('#count-sub').innerHTML =
-    `<b>${cross}</b> cross-agent · per-agent check flags <b>${flagged.length}</b> of ${agents.length} agents` +
-    (gated.length ? ` · ${gated.length} held by a human gate` : '');
+  Object.assign(state, { nodes, flows, paths, gated });
+  if (graphChanged) map.setGraph(nodes, flows);
+  map.setLeaks(paths, flows, { reveal, crossfade });
+  map.setHighlight(state.selected != null ? paths[state.selected] : null);
+  renderStats();
   renderPaths();
+  renderExplain();
   renderFix();
   renderAgents();
 }
 
-function updateCounter(n, animate) {
-  const el = $('#count');
-  $('.count').classList.toggle('safe', n === 0);
-  $('#count-label').textContent = n === 1 ? 'Leak Path' : 'Leak Paths';
-  const from = state.shown;
+// -- stats ----------------------------------------------------------------------
+function renderStats() {
+  const n = state.paths.length;
+  const single = state.paths.filter((p) => p.trifecta_agents.length).length;
+  tween($('#stat-paths'), state.shown ?? n, n);
   state.shown = n;
-  if (!animate || from === n) {
-    el.textContent = n;
+  $('#stat-paths').classList.toggle('safe', n === 0);
+  $('#stat-paths-note').textContent = n ? `${n - single} cross-agent · ${single} single-agent` : 'nothing leaks';
+  const agents = state.nodes.filter((x) => x.kind === 'Agent');
+  const flagged = agents.filter((a) => a.trifecta).length;
+  $('#stat-flagged').innerHTML = `${flagged}<small> of ${agents.length}</small>`;
+  $('#stat-gated').textContent = state.gated.length;
+  const fix = state.snapshot.analysis.fix;
+  const before = state.snapshot.analysis.leak_paths.length;
+  if (!before) {
+    $('#stat-fix').textContent = '–';
+    $('#stat-fix-note').textContent = 'nothing to fix';
+  } else {
+    $('#stat-fix').innerHTML = `${fix.changes.length}<small> ${fix.changes.length === 1 ? 'change' : 'changes'}</small>`;
+    $('#stat-fix-note').textContent = state.fixed ? `applied · ${before} → ${n} in this tab` : `${before} → ${fix.after} · checked in Relate`;
+  }
+}
+
+function tween(el, from, to) {
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.textContent = to;
     return;
   }
   const t0 = performance.now();
-  const dur = 1300;
   const step = (t) => {
-    const k = Math.min(1, (t - t0) / dur);
-    const e = 1 - Math.pow(1 - k, 3);
-    el.textContent = Math.round(from + (n - from) * e);
+    const k = Math.min(1, (t - t0) / 900);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-// -- panels ----------------------------------------------------------------
+// -- paths --------------------------------------------------------------------------
 function routeHtml(p) {
   const priv = new Set(p.private_agents);
   return p.nodes
     .map((id) => {
       const cls = id.startsWith('src:') ? 'src' : id.startsWith('sink:') ? 'sink' : priv.has(id) ? 'priv' : '';
-      return `<span class="n ${cls}">${esc(short(id))}</span>`;
+      return `<span class="${cls}">${esc(short(id))}</span>`;
     })
-    .join('<span class="sep">→</span>');
+    .join('<span class="sep">→</span><wbr>');
 }
-
-const HOPS = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h9.6"/></svg>';
 
 function renderPaths() {
-  const el = $('#tab-paths');
-  if (!state.paths.length) {
-    el.innerHTML = `<div class="verdict">No leak paths. Every route from untrusted input past private data to an outside channel is cut or gated.</div>` +
-      (state.gated.length ? `<p class="hint">${state.gated.length} route(s) rely on a human approval gate.</p>` : '');
+  const list = $('#paths');
+  const n = state.paths.length;
+  $('#paths-meta').textContent = n ? `${plural(n, 'path')} · click one to trace it` : '';
+  if (!n) {
+    list.innerHTML = `<p class="empty"><b>No leak paths.</b> Every route from untrusted input past private data to an outside channel is cut or held by a human gate${state.gated.length ? ` (${plural(state.gated.length, 'route')} rely on a gate)` : ''}.</p>`;
     return;
   }
-  el.innerHTML =
-    `<p class="hint">Each path runs from untrusted input (red) through an agent holding private data (blue) to an outside channel. Click one to trace it.</p>` +
-    state.paths
-      .map((p, i) => `<div class="path ${state.selected === i ? 'on' : ''}" data-i="${i}">
-        <div class="head"><span class="num">#${i + 1}</span><span>${HOPS}${p.hops} hops · ${p.agents.length} agent${p.agents.length === 1 ? '' : 's'}</span>${p.relay ? '<span class="tag" title="passes some node twice, e.g. back through a supervisor or shared memory">relay</span>' : ''}<span class="tag ${p.trifecta_agents.length ? 'single' : ''}">${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}</span></div>
-        <div class="route">${routeHtml(p)}</div>
-        ${state.selected === i ? '<div class="explain" id="explain">Asking Relate…</div>' : ''}
-      </div>`)
-      .join('');
-  el.querySelectorAll('.path').forEach((d) => d.addEventListener('click', () => selectPath(Number(d.dataset.i))));
-  if (state.selected != null) explainSelected();
+  list.innerHTML = state.paths
+    .map((p, i) => {
+      const kind = p.trifecta_agents.length ? 'single-agent' : 'cross-agent';
+      return `<button class="path ${state.selected === i ? 'on' : ''}" data-i="${i}">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="route">${routeHtml(p)}</span>
+        <span class="kind ${p.trifecta_agents.length ? 'single' : ''}">${p.relay ? 'relay · ' : ''}${kind}</span>
+      </button>`;
+    })
+    .join('');
+  list.querySelectorAll('.path').forEach((b) => b.addEventListener('click', () => select(Number(b.dataset.i))));
 }
 
-async function selectPath(i) {
-  if (state.selected === i) {
-    state.selected = null;
-    scene.highlightPath(null);
-  } else {
-    state.selected = i;
-    scene.highlightPath(state.paths[i]);
-  }
-  renderPaths();
+function select(i, { scroll = false } = {}) {
+  state.selected = state.selected === i ? null : i;
+  map.setHighlight(state.selected != null ? state.paths[state.selected] : null);
+  $('#paths').querySelectorAll('.path').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === state.selected));
+  if (scroll && state.selected != null) $(`.path[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  showTab('explain');
+  renderExplain();
 }
 
-async function explainSelected() {
+// -- inspector ----------------------------------------------------------------------
+async function renderExplain() {
+  const el = $('#tab-explain');
   const p = state.paths[state.selected];
+  if (!p) {
+    const n = state.paths.length;
+    const cross = state.paths.filter((x) => !x.trifecta_agents.length).length;
+    el.innerHTML = n
+      ? `<p class="hint">Pick a path in the list or a thread on the map to see each step and who labelled each tool</p>
+         <div class="verdict"><b>${plural(cross, 'path')} of ${n}</b> leak only across agents. On those, no single agent holds all three, so a per-agent check passes the system.</div>`
+      : `<div class="verdict safe"><b>Nothing leaks.</b> Prism found no route from untrusted input past private data to an outside channel.</div>`;
+    return;
+  }
+  el.innerHTML = '<p class="hint">Asking Relate</p>';
   const steps = await db.explainPath(p.flows);
   const priv = {};
   for (const a of p.private_agents) priv[a] = await db.explainPrivate(a);
+  if (state.paths[state.selected] !== p) return;
   const prov = (labels, cap) => {
     const l = (labels || []).filter((x) => x && (x.capability ?? cap) === cap).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0];
-    return l ? `<span class="prov">${esc(cap)} · labelled by ${esc(l.labeled_by)} (${Number(l.confidence).toFixed(2)}): ${esc(l.evidence)}</span>` : '';
+    return l ? `<span class="prov">${esc(cap)} · labelled by ${esc(l.labeled_by)}, ${Number(l.confidence).toFixed(2)} · ${esc(l.evidence)}</span>` : '';
   };
   const out = [];
+  const step = (cls, html) => out.push(`<div class="step ${cls}"><span class="bar"></span><p>${html}</p></div>`);
   for (const s of steps) {
-    if (s.kind === 'ingest' || s.kind === 'seed') out.push(`<div class="step r">Untrusted content enters through <code>${esc(s.tool)}</code> and reaches <b>${esc(s.to)}</b>.${prov(s.labels, 'untrusted')}</div>`);
-    else if (s.kind === 'handoff') out.push(`<div class="step"><b>${esc(s.from)}</b> hands its output to <b>${esc(s.to)}</b>, with no approval gate.</div>`);
-    else if (s.kind === 'mem_write') out.push(`<div class="step"><b>${esc(s.from)}</b> writes it into shared memory <b>${esc(s.to)}</b>.</div>`);
-    else if (s.kind === 'mem_read') out.push(`<div class="step"><b>${esc(s.to)}</b> reads <b>${esc(s.from)}</b>, so the content reaches it.</div>`);
-    else if (s.kind === 'send') out.push(`<div class="step g"><b>${esc(s.from)}</b> can send data out through <code>${esc(s.tool)}</code>.${prov(s.labels, 'external')}</div>`);
+    if (s.kind === 'ingest' || s.kind === 'seed') step('r', `Untrusted content enters through <code>${esc(s.tool)}</code> and reaches <b>${esc(s.to)}</b>${prov(s.labels, 'untrusted')}`);
+    else if (s.kind === 'handoff') step('', `<b>${esc(s.from)}</b> hands its output to <b>${esc(s.to)}</b>, with no approval gate`);
+    else if (s.kind === 'mem_write') step('', `<b>${esc(s.from)}</b> writes it into shared memory <b>${esc(s.to)}</b>`);
+    else if (s.kind === 'mem_read') step('', `<b>${esc(s.to)}</b> reads <b>${esc(s.from)}</b>, so the content reaches it`);
+    else if (s.kind === 'send') step('g', `<b>${esc(s.from)}</b> can send data out through <code>${esc(s.tool)}</code>${prov(s.labels, 'external')}`);
     if (['ingest', 'seed', 'handoff', 'mem_read'].includes(s.kind) && priv[s.to]?.length) {
       const tools = priv[s.to].map((x) => `<code>${esc(x.tool)}</code>`).join(', ');
       const labels = priv[s.to].flatMap((x) => x.labels.map((l) => ({ ...l, capability: 'private' })));
-      out.push(`<div class="step b"><b>${esc(s.to)}</b> can read private data through ${tools}.${prov(labels, 'private')}</div>`);
+      step('b', `<b>${esc(s.to)}</b> can read private data through ${tools}${prov(labels, 'private')}`);
     }
   }
-  const cross = !p.trifecta_agents.length;
-  out.push(`<p>${cross ? `No single agent on this path holds all three. The chain does, so a per-agent check passes it.` : `<b>${esc(p.trifecta_agents.join(', '))}</b> holds all three on its own; a per-agent check finds this one too.`}</p>`);
-  const q = await db.cypher('leak_paths');
-  out.push(`<details><summary>The Cypher behind it</summary><pre>${esc(q)}</pre><pre>${esc(await db.cypher('explain_path'))}</pre></details>`);
-  const el = $('#explain');
-  if (el) el.innerHTML = out.join('');
+  const verdict = p.trifecta_agents.length
+    ? `<b>${esc(p.trifecta_agents.join(', '))}</b> holds all three on its own, so a per-agent check finds this one too.`
+    : `<b>No single agent on this path holds all three.</b> The chain does, so a per-agent check passes it.`;
+  el.innerHTML = `<div class="steps">${out.join('')}</div><div class="verdict">${verdict}</div>
+    <details><summary>The Cypher behind it</summary><pre>${esc(await db.cypher(p.relay ? 'relay_paths' : 'leak_paths'))}</pre><pre>${esc(await db.cypher('explain_path'))}</pre></details>`;
 }
 
 function renderFix() {
@@ -216,22 +251,22 @@ function renderFix() {
   const fix = state.snapshot.analysis.fix;
   const before = state.snapshot.analysis.leak_paths.length;
   if (!before) {
-    el.innerHTML = `<div class="verdict">Nothing to fix: the CLI found no leak paths in this system.</div>`;
+    el.innerHTML = `<div class="verdict safe"><b>Nothing to fix.</b> The CLI found no leak paths in this system.</div>`;
     return;
   }
-  const verdict = state.fixed
-    ? `<div class="verdict">Applied in this tab. Relate reran the leak query: <b>${before} → ${state.paths.length}</b>.</div>`
-    : `<div class="verdict bad">${fix.changes.length} change(s), total cost ${fix.cost}, close all ${before} (${fix.method} minimum cut, computed by <code>prism fix</code>).</div>`;
+  const naive = new Set(state.snapshot.analysis.leak_paths.map((p) => p.flows[p.flows.length - 1])).size;
   el.innerHTML =
-    verdict +
+    (state.fixed
+      ? `<div class="verdict safe" style="margin:0 0 12px"><b>Applied in this tab.</b> Relate reran the leak queries: ${before} → ${state.paths.length}.</div>`
+      : `<p class="hint">The cheapest set of changes that closes all ${before}, from <code>prism fix</code>, checked in Relate</p>`) +
     fix.changes
       .map((c) => `<div class="change"><div class="what">${esc(c.remedy)}</div>
         <div class="why">closes ${c.closes} of ${before} · cost ${c.cost}</div>
-        <div class="bar"><i style="width:${(100 * c.closes) / before}%"></i></div>
+        <div class="bar-track"><i style="width:${(100 * c.closes) / before}%"></i></div>
         ${c.yaml_hint ? `<pre>${esc(c.yaml_hint)}</pre>` : ''}</div>`)
       .join('') +
-    `<h3>Where the paths concentrate, live from Relate</h3><p class="hint">edge_load.cypher: leak paths through each FLOW edge right now. Cut one to see the count change.</p><div id="cands">…</div>` +
-    `<h3>Naive fix, for comparison</h3><p class="hint">Taking the sending tool away from every agent at the end of a leak path would take ${new Set(state.snapshot.analysis.leak_paths.map((p) => p.flows[p.flows.length - 1])).size} change(s).</p>`;
+    `<h3 class="sub">Where the paths run, live from Relate</h3><div id="cands" class="hint">Asking Relate</div>
+     <h3 class="sub">The naive fix</h3><p class="hint">Taking the sending tool away from every agent at the end of a leak path needs ${plural(naive, 'change')}, against ${fix.changes.length} for the cut above</p>`;
   renderCandidates();
 }
 
@@ -240,48 +275,58 @@ async function renderCandidates() {
   if (!el) return;
   const rows = state.paths.length ? await db.edgeLoad() : [];
   const cut = state.flows.filter((f) => f.cut);
+  if (!rows.length && !cut.length) {
+    el.textContent = 'No flow carries a leak path now';
+    return;
+  }
+  el.className = '';
   el.innerHTML =
-    rows.map((r) => `<div class="cand"><div><code>${esc(r.flow)}</code><div>${r.paths_through} path(s) · cost ${r.cut_cost}</div></div><button data-cut="${esc(r.flow)}">Cut</button></div>`).join('') +
-    cut.map((f) => `<div class="cand"><div><code>${esc(f.id)}</code><div>cut in this tab</div></div><button data-uncut="${esc(f.id)}">Restore</button></div>`).join('');
+    rows.map((r) => `<div class="cand"><div><code>${esc(r.flow)}</code><div class="m">${plural(r.paths_through, 'path')} · cost ${r.cut_cost}</div></div>
+      <button class="button small" data-cut="${esc(r.flow)}"><i data-lucide="scissors"></i>Cut</button></div>`).join('') +
+    cut.map((f) => `<div class="cand"><div><code>${esc(f.id)}</code><div class="m">cut in this tab</div></div>
+      <button class="button small" data-uncut="${esc(f.id)}"><i data-lucide="undo-2"></i>Restore</button></div>`).join('');
+  icons();
   el.querySelectorAll('[data-cut]').forEach((b) => b.addEventListener('click', () => cutFlows([b.dataset.cut])));
-  el.querySelectorAll('[data-uncut]').forEach((b) => b.addEventListener('click', async () => {
-    await db.setCut([b.dataset.uncut], false);
-    await refresh({ rebuild: false });
-  }));
+  el.querySelectorAll('[data-uncut]').forEach((b) => b.addEventListener('click', () => restoreFlow(b.dataset.uncut)));
 }
 
 const cutFlows = exclusive(async (ids) => {
-  scene.shatter(ids);
+  map.cut(ids);
   await db.setCut(ids, true);
-  await refresh({ rebuild: false });
+  state.selected = null;
+  await refresh({ crossfade: true, graphChanged: false });
+});
+
+const restoreFlow = exclusive(async (id) => {
+  await db.setCut([id], false);
+  await refresh({ crossfade: true, graphChanged: false });
 });
 
 async function renderAgents() {
   const el = $('#tab-agents');
   const tools = await db.agentTools();
   const agents = state.nodes.filter((n) => n.kind === 'Agent');
-  const pip = (o) => `<span class="pips"><i class="${o.untrusted ? 'r' : ''}"></i><i class="${o.private ? 'b' : ''}"></i><i class="${o.external ? 'g' : ''}"></i></span>`;
   el.innerHTML =
-    `<p class="hint">What each agent can do on its own. A per-agent check looks only at this list.</p>` +
+    `<p class="hint">What each agent can do on its own. A per-agent check looks only at this</p>` +
     agents
-      .map((a) => `<div class="agent"><div class="name">${pip(a)}${esc(a.id)}${a.trifecta ? ' <span class="tag single">holds all three</span>' : ''}</div>
+      .map((a) => `<div class="agent"><div class="name">${ticks(a)}${esc(a.id)}${a.trifecta ? '<span class="flag">holds all three</span>' : ''}</div>
         <div class="role">${esc(a.role || '')}</div>
         <ul>${tools.filter((t) => t.agent === a.id).map((t) => {
-          const by = ['untrusted', 'private', 'external'].filter((c) => t[c]).map((c) => `${c[0]}:${t[`${c}_by`]}`).join(' ');
-          return `<li>${pip(t)}${esc(t.tool)}<span class="by">${esc(by)}</span></li>`;
+          const by = ['untrusted', 'private', 'external'].filter((c) => t[c]).map((c) => `${c}: ${t[`${c}_by`]}`).join(' · ');
+          return `<li>${ticks(t)}${esc(t.tool)}<span class="by">${esc(by)}</span></li>`;
         }).join('')}</ul></div>`)
       .join('');
 }
 
-// -- cypher console ------------------------------------------------------------
+// -- cypher console -------------------------------------------------------------------
 const EXAMPLES = [
   ['Leak paths', null, 'leak_paths'],
+  ['Relay paths', null, 'relay_paths'],
   ['Edge load', null, 'edge_load'],
   ['Agents', 'MATCH (a:Agent)\nRETURN a.id AS agent, a.untrusted AS untrusted, a.private AS private,\n       a.external AS external, a.trifecta AS holds_all_three\nORDER BY a.ord'],
   ['Label provenance', "MATCH (t:Tool)-[h:HAS_CAPABILITY {final: true}]->(c:Capability)\nWHERE EXISTS { MATCH (:Agent)-[:CAN_CALL]->(t) }\nRETURN t.id AS tool, c.name AS capability, h.labeled_by AS by,\n       h.confidence AS confidence, h.evidence AS evidence\nORDER BY tool, capability"],
-  ['Who reaches a sink?', 'MATCH p = ACYCLIC (a:Agent)-[:FLOW]->{1,6}(x:Sink)\nRETURN a.id AS agent, collect(DISTINCT x.tool) AS can_reach\nORDER BY agent'],
   ['Shared memory', 'MATCH (w:Agent)-[:WRITES]->(m:Memory)<-[:READS]-(r:Agent)\nWHERE w <> r\nRETURN m.id AS memory, w.id AS writer, collect(r.id) AS readers'],
-  ['What-if: give analyst a sink', null, 'whatif_gain_external', { agent: 'analyst' }],
+  ['What-if: analyst sends out', null, 'whatif_gain_external', { agent: 'analyst' }],
 ];
 
 function setupCypher() {
@@ -307,8 +352,11 @@ async function runCypher() {
   try {
     const t0 = performance.now();
     const rows = await db.run(text.replace(/^\s*\/\/.*$/gm, '').trim().replace(/;\s*$/, ''), params);
-    $('#cypher-meta').textContent = `${rows.length} row(s) · ${(performance.now() - t0).toFixed(1)} ms in Relate WASM`;
-    if (!rows.length) { out.innerHTML = '<p class="hint">(no rows)</p>'; return; }
+    $('#cypher-meta').textContent = `${plural(rows.length, 'row')} · ${(performance.now() - t0).toFixed(1)} ms in Relate`;
+    if (!rows.length) {
+      out.innerHTML = '<p class="hint">No rows</p>';
+      return;
+    }
     const cols = Object.keys(rows[0]);
     const cell = (v) => esc(typeof v === 'object' ? JSON.stringify(v) : v);
     out.innerHTML = `<table><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${rows.slice(0, 200).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -318,33 +366,39 @@ async function runCypher() {
   }
 }
 
-// -- buttons -----------------------------------------------------------------
+// -- actions -----------------------------------------------------------------------
 function setupButtons() {
   $('#btn-inject').addEventListener('click', () => {
-    const paths = state.selected != null ? [state.paths[state.selected]] : state.paths.slice(0, 40);
-    if (!paths.length) { toast('Nothing to inject into: no leak paths.'); return; }
-    scene.inject(paths);
-    toast(paths.length === 1 ? 'One injected instruction, carried along this path.' : `An injected instruction enters at each untrusted source and runs down ${paths.length} leak paths.`);
+    const paths = state.selected != null ? [state.paths[state.selected]] : state.paths;
+    if (!paths.length) {
+      notice('Nothing to inject into: no leak paths', 'check');
+      return;
+    }
+    map.inject(paths);
+    notice(paths.length === 1 ? 'An injected instruction runs down the selected path' : `An injected instruction enters at each untrusted source and runs down <b>${plural(Math.min(paths.length, 40), 'path')}</b>`, 'play');
   });
   $('#btn-fix').addEventListener('click', applyFix);
-  $('#btn-reset').addEventListener('click', () => openScenario(state.snapshot.scenario.name));
+  $('#btn-reset').addEventListener('click', () => openSystem(state.snapshot.scenario.name));
   $('#btn-add').addEventListener('click', openAdd);
   $('#add-confirm').addEventListener('click', (e) => { e.preventDefault(); confirmAdd(); });
   $('#add-server').addEventListener('change', renderAddTools);
+  $('#system-select').addEventListener('change', (e) => openSystem(e.target.value));
 }
 
 const applyFix = exclusive(async () => {
   const fix = state.snapshot.analysis.fix;
-  if (!fix.changes.length) { toast('This system has nothing to fix.'); return; }
+  if (!fix.changes.length) {
+    notice('This system has nothing to fix', 'check');
+    return;
+  }
   const ids = fix.changes.flatMap((c) => c.flows);
   const before = state.paths.length;
-  scene.shatter(ids);
+  map.cut(ids);
   await db.setCut(ids, true);
   state.fixed = true;
   state.selected = null;
-  scene.highlightPath(null);
-  await refresh({ rebuild: false });
-  toast(`${fix.changes.map((c) => c.remedy).join('; ')}. Relate reran the leak query: ${before} → ${state.paths.length}.`);
+  await refresh({ crossfade: true, graphChanged: false });
+  notice(`${esc(fix.changes.map((c) => c.remedy).join('; '))}. Relate reran the leak queries: <b>${before} → ${state.paths.length}</b>`, 'wrench');
 });
 
 function openAdd() {
@@ -360,7 +414,7 @@ function openAdd() {
 
 function renderAddTools() {
   const tools = state.catalog[$('#add-server').value] ?? [];
-  $('#add-tools').innerHTML = tools.map((t) => `<li><span class="pips"><i class="${t.untrusted ? 'r' : ''}"></i><i class="${t.private ? 'b' : ''}"></i><i class="${t.external ? 'g' : ''}"></i></span>${esc(t.name)}</li>`).join('');
+  $('#add-tools').innerHTML = tools.map((t) => `<li>${ticks(t)}${esc(t.name)}</li>`).join('');
 }
 
 const confirmAdd = exclusive(async () => {
@@ -369,54 +423,75 @@ const confirmAdd = exclusive(async () => {
   const tools = state.catalog[server] ?? [];
   $('#add-dialog').close();
   const before = state.paths.length;
-  const oldNodes = new Set(state.nodes.map((n) => n.id));
-  const key = server;
-  await db.addServer(key, tools.map((t) => ({ ...t, id: `${key}.${t.name}` })), agent, state.snapshot.costs);
+  const oldKeys = new Set(state.paths.map((p) => p.flows.join('|')));
+  await db.addServer(server, tools.map((t) => ({ ...t, id: `${server}.${t.name}` })), agent, state.snapshot.costs);
   state.fixed = false;
-  const nodes = await db.graphNodes();
-  const fadeIn = new Set(nodes.filter((n) => !oldNodes.has(n.id)).map((n) => n.id));
-  await refresh({ fadeIn });
+  state.selected = null;
+  const paths = await db.leakPaths();
+  const fresh = new Set(paths.map((p) => p.flows.join('|')).filter((k) => !oldKeys.has(k)));
+  await refresh({ reveal: fresh });
   const delta = state.paths.length - before;
-  toast(`Gave ${agent} ${tools.length} tool(s) from ${server}: ${delta > 0 ? `${delta} new leak path(s)` : delta < 0 ? `${-delta} fewer` : 'no new leak paths'} (${before} → ${state.paths.length}). Relate derived the flows again in this tab.`);
-  const fresh = state.paths.filter((p) => p.nodes.some((n) => fadeIn.has(n)));
-  if (fresh.length) setTimeout(() => scene.inject(fresh.slice(0, 20), { stagger: 0.25 }), 900);
+  notice(`Gave <b>${esc(agent)}</b> ${plural(tools.length, 'tool')} from ${esc(server)}: ${delta > 0 ? `<b>${plural(delta, 'new leak path')}</b>` : delta < 0 ? `${-delta} fewer` : 'no new leak paths'}, ${before} → ${state.paths.length}. Relate derived the flows again in this tab`, delta > 0 ? 'triangle-alert' : 'check');
 });
 
-// -- misc --------------------------------------------------------------------
-function setupTabs() {
-  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.tab-body').forEach((x) => (x.hidden = x.id !== `tab-${b.dataset.tab}`));
-    if (b.dataset.tab === 'fix') renderCandidates();
-  }));
-}
-
+// -- map pointer ----------------------------------------------------------------------
 function onPick(hit) {
   if (!hit) return;
-  if (hit.kind === 'flow') {
-    const i = state.paths.findIndex((p) => p.flows.includes(hit.id));
-    if (i >= 0) {
-      document.querySelector('.tabs button[data-tab="paths"]').click();
-      selectPath(i);
-      requestAnimationFrame(() => document.querySelector(`.path[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' }));
-    } else toast(`${hit.id}: not on any leak path.`);
-  } else if (hit.kind === 'node') {
-    const i = state.paths.findIndex((p) => p.nodes.includes(hit.id));
-    const n = state.nodes.find((x) => x.id === hit.id);
-    toast(`${short(hit.id)}${n?.role ? ` (${n.role})` : ''}: on ${state.paths.filter((p) => p.nodes.includes(hit.id)).length} leak path(s).`);
-    if (i >= 0) selectPath(i);
+  if (hit.type === 'path') {
+    const i = state.paths.indexOf(hit.path);
+    if (i >= 0) select(i, { scroll: true });
+  } else if (hit.type === 'node') {
+    const i = state.paths.findIndex((p) => p.nodes.includes(hit.node.id));
+    if (i >= 0) select(i, { scroll: true });
   }
 }
 
-let toastTimer;
-function toast(text) {
-  const el = $('#toast');
-  clearTimeout(toastTimer);
-  if (!text) { el.hidden = true; return; }
-  // Numbers and arrows stand out; everything else stays plain text.
-  $('#toast-text').innerHTML = esc(text).replace(/(\d+ → \d+|\d+ new leak path\(s\)|Relate)/g, '<b>$1</b>');
+function onHover(hit) {
+  const tip = $('#tip');
+  if (!hit) {
+    tip.hidden = true;
+    return;
+  }
+  if (hit.type === 'path') {
+    const p = hit.path;
+    tip.innerHTML = `<div class="t">${esc(short(p.source))} → ${esc(short(p.sink))}</div>
+      <div class="m">${plural(p.hops, 'hop')} · ${p.trifecta_agents.length ? 'single-agent' : 'cross-agent'}${p.relay ? ' · relay' : ''}</div>`;
+  } else {
+    const n = hit.node;
+    const on = state.paths.filter((p) => p.nodes.includes(n.id)).length;
+    const what = { Agent: n.role || 'Agent', Source: 'Untrusted input', Sink: 'Sends data out', DataStore: 'Private data', Memory: 'Shared memory' }[n.kind];
+    tip.innerHTML = `<div class="t">${esc(short(n.tool ?? n.name ?? n.id))}</div><div class="m">${esc(what)} · on ${plural(on, 'leak path')}</div>`;
+  }
+  tip.style.left = `${hit.x}px`;
+  tip.style.top = `${hit.y}px`;
+  tip.hidden = false;
+}
+
+// -- misc ----------------------------------------------------------------------------
+function setupTabs() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === name));
+  document.querySelectorAll('.tab-body').forEach((x) => (x.hidden = x.id !== `tab-${name}`));
+  if (name === 'fix') renderCandidates();
+}
+
+let noticeTimer;
+function notice(html, icon = 'check') {
+  const el = $('#notice');
+  clearTimeout(noticeTimer);
+  const i = document.createElement('i');
+  i.setAttribute('data-lucide', icon);
+  el.querySelector('svg, i')?.replaceWith(i);
+  $('#notice-text').innerHTML = html;
   el.hidden = false;
-  toastTimer = setTimeout(() => (el.hidden = true), 10000);
+  icons();
+  noticeTimer = setTimeout(hideNotice, 12000);
+}
+function hideNotice() {
+  $('#notice').hidden = true;
 }
 
 boot();
