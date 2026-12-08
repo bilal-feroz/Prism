@@ -48,6 +48,23 @@
 
         <div id="notice" class="notice" hidden><i data-lucide="check"></i><span id="notice-text"></span></div>
 
+        <section class="map" aria-label="Light map">
+          <div class="map-head">
+            <div>
+              <h2>Light map</h2>
+              <p>Each thread is a leak path. Light picks up red at untrusted input, blue at an agent with private data and green where it leaves, and turns white when it has all three</p>
+            </div>
+            <div class="legend">
+              <span><i class="swatch r"></i>Untrusted input</span>
+              <span><i class="swatch b"></i>Private data</span>
+              <span><i class="swatch g"></i>Sends out</span>
+              <span><i class="swatch w"></i>All three</span>
+              <span><i class="gate"></i>Human gate</span>
+            </div>
+          </div>
+          <div class="map-canvas"><canvas id="map"></canvas><div id="tip" class="tip" hidden></div></div>
+        </section>
+
         <section class="stats" aria-label="Summary">
           <div class="stat">
             <div class="stat-label">Leak paths</div>
@@ -69,23 +86,6 @@
             <div class="stat-figure" id="stat-fix">–</div>
             <div class="stat-note" id="stat-fix-note"></div>
           </div>
-        </section>
-
-        <section class="map" aria-label="Light map">
-          <div class="map-head">
-            <div>
-              <h2>Light map</h2>
-              <p>Each thread is a leak path. Light picks up red at untrusted input, blue at an agent with private data and green where it leaves, and turns white when it has all three</p>
-            </div>
-            <div class="legend">
-              <span><i class="swatch r"></i>Untrusted input</span>
-              <span><i class="swatch b"></i>Private data</span>
-              <span><i class="swatch g"></i>Sends out</span>
-              <span><i class="swatch w"></i>All three</span>
-              <span><i class="gate"></i>Human gate</span>
-            </div>
-          </div>
-          <div class="map-canvas"><canvas id="map"></canvas><div id="tip" class="tip" hidden></div></div>
         </section>
 
         <section class="lower">
