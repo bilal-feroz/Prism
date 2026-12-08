@@ -55,6 +55,11 @@ async function boot() {
   setupButtons();
   const wanted = decodeURIComponent(location.hash.slice(1));
   await openSystem(index.some((s) => s.name === wanted) ? wanted : 'support-desk');
+  // Back, forward and a pasted link switch the system too.
+  addEventListener('hashchange', () => {
+    const name = decodeURIComponent(location.hash.slice(1));
+    if (name !== state.want && state.index.some((s) => s.name === name)) openSystem(name);
+  });
 }
 
 function renderSystems() {
@@ -81,7 +86,8 @@ const setBusy = (b) => document.querySelectorAll('.actions button').forEach((x) 
 
 const openSystem = exclusive(async (name) => {
   setBusy(true);
-  location.hash = name;
+  state.want = name;
+  if (decodeURIComponent(location.hash.slice(1)) !== name) location.hash = name;
   const entry = state.index.find((s) => s.name === name);
   const snap = await fetch(`./${entry.file}`).then((r) => r.json());
   state.snapshot = snap;
