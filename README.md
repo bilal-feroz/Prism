@@ -30,7 +30,7 @@ No agent holds all three, so every per-agent check passes. The path `email → i
 - **Before deployment**, from the configs you already have (MCP client JSON plus a small topology file), not by watching traffic.
 - **The fix**: the minimum set of changes that closes every path, verified by re-running the query with the cut applied.
 - **A CI gate** that fails a pull request when a config change creates new leak paths, and says which change did it.
-- **A 3D view** where the mixing of capabilities is literal: light picks up red, blue and green as it passes through the system, and turns white where all three meet.
+- **A light map** where the mixing of capabilities is literal: each leak path is a thread of light that picks up red, blue and green as it passes through the system, and turns white where all three meet.
 
 The closest project we found in the hackathon gallery, GraphSentinel, watches a single agent's tool calls at runtime and blocks risky sends. Prism is complementary: it works on configuration before anything runs, and across agents.
 
@@ -55,7 +55,7 @@ The closest project we found in the hackathon gallery, GraphSentinel, watches a 
 | `FULLTEXT INDEX` + `SEARCH` | [`classify.py`](prism/classify.py) | Labelling tools from their descriptions |
 | `VECTOR INDEX` + `SEARCH` | `classify.py`, [`exemplars.yaml`](prism/catalog/exemplars.yaml) | Nearest labelled example tools vote |
 | Dynamic labels and types (`CREATE (x:$(n.labels))`) | [`web/src/db.js`](web/src/db.js) | Replaying an exported store in the browser |
-| WebAssembly build (`@relate/relate-wasm`) | `web/` | The 3D view: every query runs in the tab |
+| WebAssembly build (`@relate/relate-wasm`) | `web/` | The light map: every query runs in the tab |
 | `relate` CLI with `--mode json` and exit codes | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | A CI gate on the stores with no Python at all |
 | `relate serve --mcp stdio --read-only` | [`.mcp.json`](.mcp.json), `prism probe` | Coding agents query the stores; Prism also *probes* MCP servers with `tools/list`, and was tested against Relate's own MCP server |
 | Agent skill | [`.claude/skills/prism`](.claude/skills/prism/SKILL.md), [`AGENTS.md`](AGENTS.md) | Coding agents check "is it safe to add this server?" before they do it |
@@ -64,7 +64,7 @@ The closest project we found in the hackathon gallery, GraphSentinel, watches a 
 
 No API keys, no accounts, no model downloads. Everything runs locally.
 
-**Prerequisites:** Python 3.10+. Optional: Node 18+ for the 3D view, the `relate` CLI for the raw-Cypher steps.
+**Prerequisites:** Python 3.10+. Optional: Node 18+ for the web view, the `relate` CLI for the raw-Cypher steps.
 
 ```bash
 git clone https://github.com/bilal-feroz/Prism && cd Prism
@@ -116,13 +116,13 @@ relate query --database stores/support-desk.rl --read-only --mode json < prism/c
 relate serve --mcp stdio --database stores/support-desk.rl --read-only
 ```
 
-**The 3D view:** open the [live demo](https://bilal-feroz.github.io/Prism/), or run it locally:
+**The light map:** open the [live demo](https://bilal-feroz.github.io/Prism/), or run it locally:
 
 ```bash
 cd web && npm install && npm run dev      # http://localhost:5173
 ```
 
-Pick a system, click a path to trace it, **Inject** to send an injection down every leak path, **Apply Fix** to apply the minimum cut in the tab (Relate re-runs the query: 24 → 0), **Add Server** to give an agent another MCP server and watch new paths light up, and **Cypher** to query the graph yourself.
+Pick a system in the sidebar, click a thread or a row to trace a path, **Inject** to send an injection down every leak path, **Apply fix** to apply the minimum cut in the tab (Relate re-runs the queries: 24 → 0), **Add server** to give an agent another MCP server and watch its new threads draw in, and **Cypher** to query the graph yourself.
 
 ## Where the data lives
 
@@ -185,9 +185,11 @@ A path is **single-agent** if some agent on it holds all three on its own (a per
 
 **What-if, read-only:** [`whatif_gain_external.cypher`](prism/cypher/whatif_gain_external.cypher) answers "if agent X could send data out, which routes would leak?" without changing anything, so an agent can ask it over read-only MCP.
 
-### 5. The view
+### 5. The light map
 
-Agents stand on pedestals as crystals tinted by what they hold (red untrusted, blue private, green sends out); tools are cubes; flows are glass pipes. Along each leak path the light adds the colour of every capability it picks up: red from the source, blue at an agent with private data, green at the sink. Where all three meet it is white. No crystal is white unless that one agent holds all three itself, which is the whole argument in one image.
+The system is laid out like an optics bench: untrusted sources on the left, outbound sinks on the right, agents in between by how far data has travelled, private data stores along the top and shared memory along the bottom. Every leak path Relate returns is drawn as a thread of light on a canvas, and the threads are composited additively, so they really mix. A thread is red where it leaves an untrusted source, turns magenta at an agent that adds private data, and is white where it leaves through a sink. Each agent carries three small spectral ticks for what it holds on its own, and its station turns white only if it holds all three itself. No station is white in the support desk. The threads are. That is the whole argument in one image.
+
+Photons move along the threads in the direction data flows; **Inject** sends a wavefront down every path; **Apply fix** scatters the light at each cut and leaves a human-gate mark; **Add server** draws the new threads in. The shell around the map stays quiet, so the light is the one thing that carries colour.
 
 ## Evaluation
 
@@ -219,7 +221,7 @@ Full tables: [`bench/RESULTS.md`](bench/RESULTS.md). Run it yourself with `prism
 ## Statement of tools and AI use
 
 - **Relate** (relate-db 1.4.0, @relate/relate-wasm 1.4.0, relate CLI 1.4.0): the database for everything above.
-- **Third-party:** three.js (3D), Vite (web build), PyYAML, Inter and JetBrains Mono fonts (via Fontsource).
+- **Third-party:** Vite (web build), lucide icons, PyYAML, Geist and Geist Mono fonts (via Fontsource). The light map is plain Canvas 2D.
 - **No LLM or paid API at runtime.** No keys needed.
 - **AI-assisted development:** Prism was built with substantial help from an AI coding assistant (Claude Code), which wrote much of the code, tests, scenarios, benchmark configs and documentation under the author's direction.
 

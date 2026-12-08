@@ -8,7 +8,7 @@ Prism
 
 ## Elevator pitch (one line)
 
-Finds the data-leak paths that run across your AI agents before you deploy, shows each one as light turning white in 3D, and gives you the cheapest change that closes them.
+Finds the data-leak paths that run across your AI agents before you deploy, draws each one as a thread of light that turns white, and gives you the cheapest change that closes them.
 
 ## About the project
 
@@ -24,7 +24,7 @@ Prism reads the MCP configs you already have plus a small topology file (agents,
 - It computes the minimum set of changes that closes every path ("add an approval gate on the analyst → notifier handoff; restrict the researcher's fetch to an allowlist") and verifies it by re-running the query inside a Relate transaction that it rolls back.
 - `prism check` runs in CI, fails a pull request that creates new leak paths, names the change that did it, and posts the fix.
 - `prism whatif` answers "is it safe to give this agent the GitHub server?" before you do it: on the demo crew, 24 → 76 leak paths.
-- A 3D view where agents are crystals on pedestals and flows are glass pipes: light picks up red (untrusted), blue (private) and green (outbound) as it travels, and turns white where all three meet. No crystal is white. A beam is.
+- A light map: every leak path is a thread of light that picks up red (untrusted), blue (private) and green (outbound) as it travels, mixed additively, and turns white where all three meet. No agent station is white. A thread is.
 
 ### How we built it
 
@@ -42,7 +42,7 @@ Each system is one `.rl` file in `stores/`: a portable snapshot of its security 
 
 - The browser build cannot open `.rl` files, so stores are exported and replayed into an in-memory Relate in a Web Worker, and the page checks that its leak-path count matches the CLI's.
 - Simple-path queries miss leaks that go back through a supervisor or shared memory. The relay query fixed two misses in our own benchmark.
-- Keeping the 3D honest: an earlier version made crystals look white when bright pipes showed through the glass, which contradicts the whole message, so the crystals became solid tinted glass.
+- Keeping the light honest: many overlapping threads add up to white on their own, which would fake the very signal the map exists to show, so thread brightness scales with the number of paths and white is reserved for light that has picked up all three.
 
 ### Accomplishments
 
@@ -54,12 +54,12 @@ Pull an organisation-wide agent registry from Neo4j Aura with `relate pull` so e
 
 ## Built with
 
-relate, relate-wasm, cypher, python, three.js, webassembly, vite, mcp, github-actions
+relate, relate-wasm, cypher, python, canvas, webassembly, vite, mcp, github-actions
 
 ## Statement of Relate capabilities, third-party tools and AI tools
 
 - Relate: embedded Python client, single-file `.rl` stores, variable-length paths with `ACYCLIC` and `TRAIL` modes, `EXISTS` subqueries, transactions with rollback, full-text index and `SEARCH`, vector index and `SEARCH`, dynamic labels, WebAssembly build, `relate` CLI (JSON output, exit codes), `relate serve --mcp`, the agent skill convention.
-- Third-party: three.js, Vite, PyYAML, Inter and JetBrains Mono fonts.
+- Third-party: Vite, lucide icons, PyYAML, Geist and Geist Mono fonts.
 - No LLM or paid API at runtime; no keys needed.
 - AI tools: built with substantial help from an AI coding assistant (Claude Code), which wrote much of the code, tests, scenarios, benchmark configs and documentation under the author's direction.
 
