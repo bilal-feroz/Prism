@@ -1,4 +1,4 @@
-name: Deploy the 3D view to GitHub Pages
+name: Deploy the web view to GitHub Pages
 
 on:
   push:
