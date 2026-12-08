@@ -16,7 +16,7 @@ Point at the four stations and their spectral ticks: intake red and blue, resear
 **0:15–0:35 · The finding**
 "The chain does. Prism builds the system as a Relate graph from the MCP configs and finds 24 leak paths. The per-agent check flags none of the four agents."
 
-Point at the stats row. Click thread #2 on the map. The rest dims, and the path lights red, then magenta, then white into Slack. The Explain tab fills in.
+Scroll to the stats row under the map, then back up. Click thread #2 on the map. The rest dims, and the path lights red, then magenta, then white into Slack. The Explain tab fills in.
 
 "Untrusted email reaches intake, which hands off to the analyst with CRM data, which hands off to the notifier, which posts to Slack. Every step, and who labelled each tool, comes from Relate, running in this tab as WebAssembly."
 
